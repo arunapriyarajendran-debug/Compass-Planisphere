@@ -173,7 +173,10 @@ function renderStormStatus(now) {
   if (stormPhase === "paused") {
     statusText = "Storm watch paused · routes open";
   } else if (stormPhase === "active") {
-    statusText = `Level ${stormDifficultyLevel} storm · ${blockedRouteKeys.size} routes closed · ${formatStormTime(stormEndsAt - now)}`;
+    const routeStatus = blockedRouteKeys.size
+      ? `${blockedRouteKeys.size} route${blockedRouteKeys.size === 1 ? "" : "s"} closed`
+      : "routes cleared by combo";
+    statusText = `Level ${stormDifficultyLevel} storm · ${routeStatus} · ${formatStormTime(stormEndsAt - now)}`;
   } else if (stormPhase === "warning") {
     statusText = `Level ${currentLevel} storm warning · ${formatStormTime(nextStormAt - now)}`;
   } else {
