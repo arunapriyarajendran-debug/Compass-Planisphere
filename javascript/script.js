@@ -5,11 +5,11 @@ const TOTAL_STONES = 3;
 const STARTING_STEPS = 45;
 const STARTING_SECONDS = 120;
 const STORM_FIRST_WARNING_DELAY_SECONDS = 12;
-const STORM_WARNING_SECONDS = 5;
-const STORM_DURATION_SECONDS = 10;
-const STORM_INTERVAL_SECONDS = 28;
-const STORM_BLOCKED_ROUTE_COUNT = 3;
-const STORM_ALIGNMENT_SHIFT = 12;
+const STORM_DIFFICULTY = [
+  { warningSeconds: 5, durationSeconds: 10, intervalSeconds: 28, blockedRoutes: 3, alignmentShift: 12, matchTimeBonus: 5 },
+  { warningSeconds: 4, durationSeconds: 12, intervalSeconds: 24, blockedRoutes: 4, alignmentShift: 16, matchTimeBonus: 8 },
+  { warningSeconds: 3, durationSeconds: 14, intervalSeconds: 20, blockedRoutes: 5, alignmentShift: 20, matchTimeBonus: 12 }
+];
 const START = { x: 3, y: 3 };
 const DIRECTIONS = {
   north: { x: 0, y: -1 },
@@ -85,12 +85,17 @@ let stormPhase = "calm";
 let nextStormAt = 0;
 let stormEndsAt = 0;
 let stormOffset = 0;
+let stormDifficultyLevel = 1;
 let lastStormStatusText = "";
 const blockedRouteKeys = new Set();
 const matchedPatterns = new Set();
 
 function normalizeAngle(angle) {
   return (angle % 360 + 360) % 360;
+}
+
+function stormDifficultyForLevel(level) {
+  return STORM_DIFFICULTY[level - 1];
 }
 
 function renderCountdown() {
@@ -147,9 +152,9 @@ function renderStormStatus(now) {
   if (stormPhase === "paused") {
     statusText = "Storm watch paused · routes open";
   } else if (stormPhase === "active") {
-    statusText = `Storm active · ${blockedRouteKeys.size} routes closed · ${formatStormTime(stormEndsAt - now)}`;
+    statusText = `Level ${stormDifficultyLevel} storm · ${blockedRouteKeys.size} routes closed · ${formatStormTime(stormEndsAt - now)}`;
   } else if (stormPhase === "warning") {
-    statusText = `Storm warning · routes close in ${formatStormTime(nextStormAt - now)}`;
+    statusText = `Level ${currentLevel} storm warning · ${formatStormTime(nextStormAt - now)}`;
   } else {
     statusText = `Calm waters · storm in ${formatStormTime(nextStormAt - now)}`;
   }
@@ -168,7 +173,10 @@ function resetStormWatch() {
   stormPhase = "calm";
   stormEndsAt = 0;
   stormOffset = 0;
-  nextStormAt = performance.now() + (STORM_FIRST_WARNING_DELAY_SECONDS + STORM_WARNING_SECONDS) * 1000;
+  stormDifficultyLevel = currentLevel;
+  nextStormAt = performance.now() + (
+    STORM_FIRST_WARNING_DELAY_SECONDS + stormDifficultyForLevel(currentLevel).warningSeconds
+  ) * 1000;
   lastStormStatusText = "";
   renderStormStatus(performance.now());
 }
@@ -184,29 +192,34 @@ function pauseStormWatch() {
 
 function startDeclinationStorm(now) {
   stormPhase = "active";
-  stormEndsAt = now + STORM_DURATION_SECONDS * 1000;
+  stormDifficultyLevel = currentLevel;
+  const difficulty = stormDifficultyForLevel(stormDifficultyLevel);
+  stormEndsAt = now + difficulty.durationSeconds * 1000;
   stormOffset = matchedPatterns.size < patternButtons.length
-    ? (Math.random() < 0.5 ? -1 : 1) * STORM_ALIGNMENT_SHIFT
+    ? (Math.random() < 0.5 ? -1 : 1) * difficulty.alignmentShift
     : 0;
   blockedRouteKeys.clear();
-  createStormBlockedRoutes().forEach((routeKey) => blockedRouteKeys.add(routeKey));
+  createStormBlockedRoutes(difficulty.blockedRoutes).forEach((routeKey) => blockedRouteKeys.add(routeKey));
   renderMap();
   updatePatternStatus(false, false);
   if (stormOffset !== 0) {
     const patternName = patternButtons.find((button) => button.dataset.pattern === activePattern)
       .querySelector(".pattern-name").textContent;
     const offsetText = `${stormOffset > 0 ? "+" : ""}${stormOffset}°`;
-    alignmentStatusElement.textContent = `Magnetic surge shifted ${patternName}'s target by ${offsetText}. Re-align during the storm.`;
+    alignmentStatusElement.textContent = `Level ${stormDifficultyLevel} storm shifts ${patternName} by ${offsetText}. Re-align for +${difficulty.matchTimeBonus}s.`;
   }
-  messageElement.textContent = `A magnetic storm closes ${blockedRouteKeys.size} sea lanes. Find another route until the front passes.`;
+  messageElement.textContent = `Level ${stormDifficultyLevel} storm closes ${blockedRouteKeys.size} sea lanes for ${difficulty.durationSeconds}s.`;
 }
 
 function updateStormWatch(now) {
   if (gameOver || stormPhase === "paused") return;
 
-  if (stormPhase === "calm" && now >= nextStormAt - STORM_WARNING_SECONDS * 1000) {
+  if (
+    stormPhase === "calm" &&
+    now >= nextStormAt - stormDifficultyForLevel(currentLevel).warningSeconds * 1000
+  ) {
     stormPhase = "warning";
-    messageElement.textContent = "A declination storm is gathering. Sea lanes may close soon.";
+    messageElement.textContent = `Level ${currentLevel} declination storm forming. Prepare for shifted bearings and closed sea lanes.`;
   }
 
   if (stormPhase === "warning" && now >= nextStormAt) {
@@ -215,8 +228,8 @@ function updateStormWatch(now) {
     const challengeShifted = stormOffset !== 0;
     blockedRouteKeys.clear();
     stormPhase = "calm";
-    nextStormAt = now + STORM_INTERVAL_SECONDS * 1000;
     stormOffset = 0;
+    nextStormAt = now + stormDifficultyForLevel(currentLevel).intervalSeconds * 1000;
     renderMap();
     updatePatternStatus(false, false);
     if (challengeShifted) {
@@ -258,7 +271,11 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
     matchedPatterns.add(activePattern);
     starWheelElement.querySelector(`.pattern-${activePattern}`).classList.add("is-open");
     comboStreak += 1;
-    const timeBonus = Math.max(0, comboStreak - 1) * 5;
+    const comboTimeBonus = Math.max(0, comboStreak - 1) * 5;
+    const stormTimeBonus = stormPhase === "active"
+      ? stormDifficultyForLevel(stormDifficultyLevel).matchTimeBonus
+      : 0;
+    const timeBonus = comboTimeBonus + stormTimeBonus;
     extendCountdown(timeBonus);
     const precisionBonus = Math.round(
       PERFECT_ALIGNMENT_BONUS * Math.max(0, 1 - Math.abs(angleDifference) / alignmentTolerance)
@@ -281,7 +298,12 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
     }
 
     const rewardText = `+${reward} pts (${rewardParts.join(" + ")})`;
-    const timeMessage = timeBonus ? ` +${timeBonus}s added to the clock.` : "";
+    const timeBonusParts = [];
+    if (stormTimeBonus) timeBonusParts.push(`${stormTimeBonus}s storm bonus`);
+    if (comboTimeBonus) timeBonusParts.push(`${comboTimeBonus}s combo bonus`);
+    const timeMessage = timeBonusParts.length
+      ? ` ${timeBonusParts.join(" + ")} added to the clock.`
+      : "";
     matchMessage = matchedPatterns.size === patternButtons.length
       ? `${patternName} portal activated! ${rewardText}.${timeMessage} Level ${currentLevel} complete at ${currentScoreTarget} pts. Final score: ${score}.`
       : targetReached
