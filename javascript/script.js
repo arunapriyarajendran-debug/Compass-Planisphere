@@ -37,6 +37,7 @@ const patternButtons = Array.from(document.querySelectorAll("[data-pattern]"));
 const alignmentInstructionElement = document.querySelector("#alignment-instruction");
 const alignmentAngleElement = document.querySelector("#alignment-angle");
 const alignmentStatusElement = document.querySelector("#alignment-status");
+const scoreElement = document.querySelector("#score-value");
 const stoneCountElement = document.querySelector("#stone-count");
 const stoneTrackElement = document.querySelector("#stone-track");
 const stepsElement = document.querySelector("#steps-left");
@@ -45,6 +46,9 @@ const resetButton = document.querySelector("#reset-button");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
 const ALIGNMENT_TOLERANCE = 6;
+const PERFECT_ALIGNMENT_TOLERANCE = 2;
+const MATCH_REWARD = 100;
+const PERFECT_ALIGNMENT_BONUS = 50;
 
 let player = { ...START };
 let stones = [];
@@ -53,6 +57,7 @@ let gameOver = false;
 let wheelRotation = 0;
 let dragAngle = null;
 let activePattern = "mariner";
+let score = 0;
 const matchedPatterns = new Set();
 
 function normalizeAngle(angle) {
@@ -89,9 +94,18 @@ function updatePatternStatus(announceSelection = false) {
   });
 
   if (newlyMatched) {
+    const precisionBonus = Math.abs(angleDifference) <= PERFECT_ALIGNMENT_TOLERANCE
+      ? PERFECT_ALIGNMENT_BONUS
+      : 0;
+    const reward = MATCH_REWARD + precisionBonus;
+    score += reward;
+    scoreElement.textContent = String(score);
+    const rewardText = precisionBonus
+      ? `+${reward} points, including a +${precisionBonus} precision bonus.`
+      : `+${reward} points.`;
     alignmentStatusElement.textContent = matchedPatterns.size === patternButtons.length
-      ? `All constellations aligned! ${matchedPatterns.size} of ${patternButtons.length} patterns matched.`
-      : `${patternName} aligned! ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`;
+      ? `All constellations aligned! ${rewardText} Final score: ${score}.`
+      : `${patternName} aligned! ${rewardText} ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`;
   } else if (announceSelection) {
     alignmentStatusElement.textContent = isMatched
       ? `${patternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`
@@ -325,6 +339,8 @@ function startExpedition() {
   gameOver = false;
   activePattern = "mariner";
   matchedPatterns.clear();
+  score = 0;
+  scoreElement.textContent = String(score);
   setWheelRotation(0);
   updatePatternStatus(true);
   messageElement.textContent = "The tide is calm. Your compass is ready.";

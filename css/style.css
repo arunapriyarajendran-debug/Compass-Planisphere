@@ -919,6 +919,13 @@ h1 span {
   font-size: 9px;
 }
 
+.reward-hint {
+  margin: 5px 0 0;
+  color: var(--dim);
+  font-family: Consolas, monospace;
+  font-size: 8px;
+}
+
 .progress-card .eyebrow {
   margin-bottom: 14px;
 }
@@ -943,7 +950,7 @@ h1 span {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  margin: 9px 0 16px;
+  margin: 9px 0 12px;
 }
 
 .stone-track span {
@@ -961,6 +968,10 @@ h1 span {
 .trail-row {
   padding-top: 11px;
   border-top: 1px solid var(--line);
+}
+
+.score-row {
+  margin-bottom: 12px;
 }
 
 .controls-card {
