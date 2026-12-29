@@ -141,7 +141,7 @@ function updateInterface() {
 function finishGame(won) {
   gameOver = true;
   if (won) {
-    messageElement.textContent = `Every starstone is home. You found the Plainsphere's quiet heart in ${STARTING_STEPS - stepsLeft} steps.`;
+    messageElement.textContent = `Every starstone is home. You found the sea's quiet heart in ${STARTING_STEPS - stepsLeft} steps.`;
   } else {
     messageElement.textContent = "Your trail has run cold. Start a new expedition and follow the needle again.";
   }
@@ -153,7 +153,7 @@ function move(direction) {
   const vector = DIRECTIONS[direction];
   const next = { x: player.x + vector.x, y: player.y + vector.y };
   if (next.x < 0 || next.x >= GRID_SIZE || next.y < 0 || next.y >= GRID_SIZE) {
-    messageElement.textContent = "The edge of the plain is near. Choose another direction.";
+    messageElement.textContent = "The edge of the chart is near. Choose another heading.";
     return;
   }
 
@@ -164,7 +164,7 @@ function move(direction) {
     stones.splice(stoneIndex, 1);
     messageElement.textContent = "A starstone! Its soft light joins your trail.";
   } else {
-    messageElement.textContent = "The grass bends with the wind. Keep following the needle.";
+    messageElement.textContent = "The current carries you onward. Keep following the needle.";
   }
 
   if (stones.length === 0) {
@@ -192,7 +192,7 @@ function startExpedition() {
   stones = createStones();
   stepsLeft = STARTING_STEPS;
   gameOver = false;
-  messageElement.textContent = "The wind is quiet. Your compass is ready.";
+  messageElement.textContent = "The tide is calm. Your compass is ready.";
   updateInterface();
 }
 
