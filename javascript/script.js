@@ -447,7 +447,7 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
   }
 }
 
-function setWheelRotation(angle) {
+function setWheelRotation(angle, allowMatch = true) {
   if (countdownExpired()) return;
   wheelRotation = normalizeAngle(angle);
   const displayedAngle = Math.round(wheelRotation) % 360;
@@ -456,7 +456,7 @@ function setWheelRotation(angle) {
   starWheelElement.setAttribute("aria-valuetext", `${displayedAngle} degrees clockwise`);
   wheelRotationElement.textContent = `${String(displayedAngle).padStart(3, "0")}°`;
   wheelAngleInput.value = String(displayedAngle);
-  updatePatternStatus();
+  updatePatternStatus(false, allowMatch);
 }
 
 function getPointerAngle(event) {
@@ -480,11 +480,12 @@ wheelTurnButtons.forEach((button) => {
 
 wheelAngleInput.addEventListener("input", () => {
   if (!wheelAngleInput.value || !wheelAngleInput.checkValidity()) return;
-  setWheelRotation(wheelAngleInput.valueAsNumber);
+  setWheelRotation(wheelAngleInput.valueAsNumber, false);
 });
 
 wheelAngleInput.addEventListener("change", () => {
-  wheelAngleInput.reportValidity();
+  if (!wheelAngleInput.reportValidity()) return;
+  setWheelRotation(wheelAngleInput.valueAsNumber);
 });
 
 patternButtons.forEach((button) => {
