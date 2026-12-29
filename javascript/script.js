@@ -484,6 +484,10 @@ wheelAngleInput.addEventListener("input", () => {
 });
 
 wheelAngleInput.addEventListener("blur", () => {
+  if (!wheelAngleInput.value) {
+    wheelAngleInput.value = String(Math.round(wheelRotation) % 360);
+    return;
+  }
   if (!wheelAngleInput.reportValidity()) return;
   setWheelRotation(wheelAngleInput.valueAsNumber);
 });
