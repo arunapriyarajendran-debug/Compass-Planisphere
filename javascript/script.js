@@ -9,6 +9,7 @@ const STORM_WARNING_SECONDS = 5;
 const STORM_DURATION_SECONDS = 10;
 const STORM_INTERVAL_SECONDS = 28;
 const STORM_BLOCKED_ROUTE_COUNT = 3;
+const STORM_ALIGNMENT_SHIFT = 12;
 const START = { x: 3, y: 3 };
 const DIRECTIONS = {
   north: { x: 0, y: -1 },
@@ -39,10 +40,12 @@ const directionElement = document.querySelector("#compass-title");
 const azimuthElement = document.querySelector("#azimuth-value");
 const starWheelElement = document.querySelector("#star-wheel");
 const wheelRotationElement = document.querySelector("#wheel-rotation");
+const wheelAngleInput = document.querySelector("#wheel-angle");
 const patternButtons = Array.from(document.querySelectorAll("[data-pattern]"));
 const alignmentInstructionElement = document.querySelector("#alignment-instruction");
 const alignmentAngleElement = document.querySelector("#alignment-angle");
 const alignmentToleranceElement = document.querySelector("#alignment-tolerance");
+const stormAlignmentOffsetElement = document.querySelector("#storm-alignment-offset");
 const alignmentStatusElement = document.querySelector("#alignment-status");
 const scoreElement = document.querySelector("#score-value");
 const levelElement = document.querySelector("#level-value");
@@ -81,6 +84,7 @@ let timerInterval = null;
 let stormPhase = "calm";
 let nextStormAt = 0;
 let stormEndsAt = 0;
+let stormOffset = 0;
 let lastStormStatusText = "";
 const blockedRouteKeys = new Set();
 const matchedPatterns = new Set();
@@ -163,6 +167,7 @@ function resetStormWatch() {
   blockedRouteKeys.clear();
   stormPhase = "calm";
   stormEndsAt = 0;
+  stormOffset = 0;
   nextStormAt = performance.now() + (STORM_FIRST_WARNING_DELAY_SECONDS + STORM_WARNING_SECONDS) * 1000;
   lastStormStatusText = "";
   renderStormStatus(performance.now());
@@ -172,6 +177,7 @@ function pauseStormWatch() {
   blockedRouteKeys.clear();
   stormPhase = "paused";
   stormEndsAt = 0;
+  stormOffset = 0;
   nextStormAt = 0;
   renderStormStatus(performance.now());
 }
@@ -179,9 +185,19 @@ function pauseStormWatch() {
 function startDeclinationStorm(now) {
   stormPhase = "active";
   stormEndsAt = now + STORM_DURATION_SECONDS * 1000;
+  stormOffset = matchedPatterns.size < patternButtons.length
+    ? (Math.random() < 0.5 ? -1 : 1) * STORM_ALIGNMENT_SHIFT
+    : 0;
   blockedRouteKeys.clear();
   createStormBlockedRoutes().forEach((routeKey) => blockedRouteKeys.add(routeKey));
   renderMap();
+  updatePatternStatus(false, false);
+  if (stormOffset !== 0) {
+    const patternName = patternButtons.find((button) => button.dataset.pattern === activePattern)
+      .querySelector(".pattern-name").textContent;
+    const offsetText = `${stormOffset > 0 ? "+" : ""}${stormOffset}°`;
+    alignmentStatusElement.textContent = `Magnetic surge shifted ${patternName}'s target by ${offsetText}. Re-align during the storm.`;
+  }
   messageElement.textContent = `A magnetic storm closes ${blockedRouteKeys.size} sea lanes. Find another route until the front passes.`;
 }
 
@@ -196,10 +212,16 @@ function updateStormWatch(now) {
   if (stormPhase === "warning" && now >= nextStormAt) {
     startDeclinationStorm(now);
   } else if (stormPhase === "active" && now >= stormEndsAt) {
+    const challengeShifted = stormOffset !== 0;
     blockedRouteKeys.clear();
     stormPhase = "calm";
     nextStormAt = now + STORM_INTERVAL_SECONDS * 1000;
+    stormOffset = 0;
     renderMap();
+    updatePatternStatus(false, false);
+    if (challengeShifted) {
+      alignmentStatusElement.textContent = "The magnetic front has passed. Constellation bearings are steady again.";
+    }
     messageElement.textContent = "The magnetic front has passed. All sea lanes are open again.";
   }
 
