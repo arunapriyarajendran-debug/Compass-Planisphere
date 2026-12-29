@@ -190,7 +190,7 @@ function updateStormWatch(now) {
 
   if (stormPhase === "calm" && now >= nextStormAt - STORM_WARNING_SECONDS * 1000) {
     stormPhase = "warning";
-    messageElement.textContent = "A declination storm is gathering. Watch the marked routes.";
+    messageElement.textContent = "A declination storm is gathering. Sea lanes may close soon.";
   }
 
   if (stormPhase === "warning" && now >= nextStormAt) {
