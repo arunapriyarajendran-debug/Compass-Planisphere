@@ -498,17 +498,7 @@ h1 span {
 }
 
 .map-cell.is-storm-blocked::after {
-  right: auto;
-  bottom: auto;
-  width: auto;
-  height: auto;
-  background: none;
-  content: "×";
-  font-family: "Segoe UI", sans-serif;
-  font-size: 17px;
-  line-height: 1;
-  transform: none;
-  animation: none;
+  display: none;
 }
 
 .map-cell.is-storm-blocked:hover {
