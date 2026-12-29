@@ -3,6 +3,7 @@
 const GRID_SIZE = 7;
 const TOTAL_STONES = 3;
 const STARTING_STEPS = 45;
+const STARTING_SECONDS = 120;
 const START = { x: 3, y: 3 };
 const DIRECTIONS = {
   north: { x: 0, y: -1 },
@@ -46,6 +47,7 @@ const stoneTrackElement = document.querySelector("#stone-track");
 const stepsElement = document.querySelector("#steps-left");
 const coordinateElement = document.querySelector("#coordinate");
 const resetButton = document.querySelector("#reset-button");
+const timerElement = document.querySelector("#timer-remaining");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
 const LEVEL_TOLERANCES = [6, 4, 2];
@@ -62,10 +64,52 @@ let dragAngle = null;
 let activePattern = "mariner";
 let score = 0;
 let comboStreak = 0;
+let timeRemaining = STARTING_SECONDS;
+let timerDeadline = 0;
+let timerInterval = null;
 const matchedPatterns = new Set();
 
 function normalizeAngle(angle) {
   return (angle % 360 + 360) % 360;
+}
+
+function renderCountdown() {
+  const minutes = Math.floor(timeRemaining / 60);
+  const seconds = timeRemaining % 60;
+  timerElement.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  timerElement.classList.toggle("is-low", timeRemaining <= 20);
+}
+
+function stopCountdown() {
+  if (timerInterval !== null) {
+    window.clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateCountdown() {
+  const remainingMilliseconds = Math.max(0, timerDeadline - Date.now());
+  const nextTimeRemaining = Math.ceil(remainingMilliseconds / 1000);
+  if (nextTimeRemaining !== timeRemaining) {
+    timeRemaining = nextTimeRemaining;
+    renderCountdown();
+  }
+  if (remainingMilliseconds === 0) finishGame(false, "timer");
+}
+
+function startCountdown() {
+  stopCountdown();
+  timeRemaining = STARTING_SECONDS;
+  timerDeadline = Date.now() + STARTING_SECONDS * 1000;
+  renderCountdown();
+  timerInterval = window.setInterval(updateCountdown, 250);
+}
+
+function extendCountdown(seconds) {
+  if (seconds <= 0 || gameOver || timerInterval === null) return;
+  timerDeadline += seconds * 1000;
+  timeRemaining = Math.ceil(Math.max(0, timerDeadline - Date.now()) / 1000);
+  renderCountdown();
 }
 
 function patternTargetRotation() {
@@ -84,13 +128,15 @@ function updatePatternStatus(announceSelection = false) {
   const patternName = activeButton.querySelector(".pattern-name").textContent;
   const isMatched = matchedPatterns.has(activePattern);
   const angleDifference = (wheelRotation - targetRotation + 540) % 360 - 180;
-  const newlyMatched = !isMatched && Math.abs(angleDifference) <= alignmentTolerance;
+  const newlyMatched = !gameOver && !isMatched && Math.abs(angleDifference) <= alignmentTolerance;
   let matchMessage = "";
 
   if (newlyMatched) {
     matchedPatterns.add(activePattern);
     starWheelElement.querySelector(`.pattern-${activePattern}`).classList.add("is-open");
     comboStreak += 1;
+    const timeBonus = Math.max(0, comboStreak - 1) * 5;
+    extendCountdown(timeBonus);
     const precisionBonus = Math.round(
       PERFECT_ALIGNMENT_BONUS * Math.max(0, 1 - Math.abs(angleDifference) / alignmentTolerance)
     );
@@ -109,9 +155,10 @@ function updatePatternStatus(announceSelection = false) {
 
     const level = Math.min(matchedPatterns.size + 1, patternButtons.length);
     const rewardText = `+${reward} pts (${rewardParts.join(" + ")})`;
+    const timeMessage = timeBonus ? ` +${timeBonus}s added to the clock.` : "";
     matchMessage = matchedPatterns.size === patternButtons.length
-      ? `${patternName} portal activated! ${rewardText}. Level ${patternButtons.length} complete. Final score: ${score}.`
-      : `${patternName} portal activated! ${rewardText}. Level ${level} unlocked: ${nextButton.querySelector(".pattern-name").textContent}.`;
+      ? `${patternName} portal activated! ${rewardText}.${timeMessage} Level ${patternButtons.length} complete. Final score: ${score}.`
+      : `${patternName} portal activated! ${rewardText}.${timeMessage} Level ${level} unlocked: ${nextButton.querySelector(".pattern-name").textContent}.`;
   }
 
   const allMatched = matchedPatterns.size === patternButtons.length;
@@ -132,7 +179,7 @@ function updatePatternStatus(announceSelection = false) {
   patternButtons.forEach((button) => {
     const selected = button === nextActiveButton;
     button.setAttribute("aria-pressed", String(selected));
-    button.disabled = allMatched || !selected;
+    button.disabled = gameOver || allMatched || !selected;
     button.classList.toggle("is-matched", matchedPatterns.has(button.dataset.pattern));
     const name = button.querySelector(".pattern-name").textContent;
     const state = matchedPatterns.has(button.dataset.pattern)
@@ -140,6 +187,10 @@ function updatePatternStatus(announceSelection = false) {
       : selected ? ", current level target" : ", locked until the next level";
     button.setAttribute("aria-label", `${name} constellation${state}`);
   });
+  wheelTurnButtons.forEach((button) => {
+    button.disabled = gameOver;
+  });
+  starWheelElement.setAttribute("aria-disabled", String(gameOver));
 
   if (matchMessage) {
     alignmentStatusElement.textContent = matchMessage;
@@ -151,6 +202,7 @@ function updatePatternStatus(announceSelection = false) {
 }
 
 function setWheelRotation(angle) {
+  if (gameOver) return;
   wheelRotation = normalizeAngle(angle);
   const displayedAngle = Math.round(wheelRotation) % 360;
   starWheelElement.querySelector(".star-wheel-map").style.transform = `rotate(${wheelRotation}deg)`;
@@ -187,7 +239,7 @@ patternButtons.forEach((button) => {
 });
 
 starWheelElement.addEventListener("pointerdown", (event) => {
-  if (event.button !== 0) return;
+  if (gameOver || event.button !== 0) return;
   event.preventDefault();
   starWheelElement.setPointerCapture(event.pointerId);
   starWheelElement.classList.add("is-dragging");
@@ -206,6 +258,7 @@ starWheelElement.addEventListener("pointerup", endWheelDrag);
 starWheelElement.addEventListener("pointercancel", endWheelDrag);
 starWheelElement.addEventListener("lostpointercapture", endWheelDrag);
 starWheelElement.addEventListener("keydown", (event) => {
+  if (gameOver) return;
   const step = event.shiftKey ? 15 : 1;
   if (event.key === "ArrowLeft") {
     setWheelRotation(wheelRotation - step);
@@ -320,10 +373,15 @@ function updateInterface() {
   updateCompass();
 }
 
-function finishGame(won) {
+function finishGame(won, reason = "steps") {
+  if (gameOver) return;
   gameOver = true;
+  stopCountdown();
+  updatePatternStatus();
   if (won) {
     messageElement.textContent = `Every starstone is home. You found the sea's quiet heart in ${STARTING_STEPS - stepsLeft} steps.`;
+  } else if (reason === "timer") {
+    messageElement.textContent = "The last grains of stardust have fallen. Start a new expedition to try again.";
   } else {
     messageElement.textContent = "Your trail has run cold. Start a new expedition and follow the needle again.";
   }
@@ -387,6 +445,7 @@ function startExpedition() {
   updatePatternStatus(true);
   messageElement.textContent = "The tide is calm. Your compass is ready.";
   updateInterface();
+  startCountdown();
 }
 
 movementButtons.forEach((button) => {
