@@ -49,7 +49,6 @@ const resetButton = document.querySelector("#reset-button");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
 const LEVEL_TOLERANCES = [6, 4, 2];
-const PERFECT_ALIGNMENT_TOLERANCE = 1;
 const MATCH_REWARD = 100;
 const PERFECT_ALIGNMENT_BONUS = 50;
 const COMBO_REWARD = 25;
@@ -92,9 +91,9 @@ function updatePatternStatus(announceSelection = false) {
     matchedPatterns.add(activePattern);
     starWheelElement.querySelector(`.pattern-${activePattern}`).classList.add("is-open");
     comboStreak += 1;
-    const precisionBonus = Math.abs(angleDifference) <= PERFECT_ALIGNMENT_TOLERANCE
-      ? PERFECT_ALIGNMENT_BONUS
-      : 0;
+    const precisionBonus = Math.round(
+      PERFECT_ALIGNMENT_BONUS * Math.max(0, 1 - Math.abs(angleDifference) / alignmentTolerance)
+    );
     const comboBonus = Math.max(0, comboStreak - 1) * COMBO_REWARD;
     const reward = MATCH_REWARD + precisionBonus + comboBonus;
     score += reward;
