@@ -898,25 +898,39 @@ h1 span {
   filter: drop-shadow(0 0 3px rgba(255, 158, 196, 0.78));
 }
 
+.pattern-polaris {
+  color: #91c9ff;
+  filter: drop-shadow(0 0 3px rgba(145, 201, 255, 0.78));
+}
+
 .pattern-mariner,
 .pattern-crown,
 .pattern-wave,
-.pattern-abyssal {
+.pattern-abyssal,
+.pattern-polaris {
   transition: opacity 180ms ease;
 }
 
 .star-wheel[data-target-pattern="mariner"] .pattern-crown:not(.is-open),
 .star-wheel[data-target-pattern="mariner"] .pattern-wave:not(.is-open),
 .star-wheel[data-target-pattern="mariner"] .pattern-abyssal:not(.is-open),
+.star-wheel[data-target-pattern="mariner"] .pattern-polaris:not(.is-open),
 .star-wheel[data-target-pattern="crown"] .pattern-mariner:not(.is-open),
 .star-wheel[data-target-pattern="crown"] .pattern-wave:not(.is-open),
 .star-wheel[data-target-pattern="crown"] .pattern-abyssal:not(.is-open),
+.star-wheel[data-target-pattern="crown"] .pattern-polaris:not(.is-open),
 .star-wheel[data-target-pattern="wave"] .pattern-mariner:not(.is-open),
 .star-wheel[data-target-pattern="wave"] .pattern-crown:not(.is-open),
 .star-wheel[data-target-pattern="wave"] .pattern-abyssal:not(.is-open),
+.star-wheel[data-target-pattern="wave"] .pattern-polaris:not(.is-open),
 .star-wheel[data-target-pattern="abyssal"] .pattern-mariner:not(.is-open),
 .star-wheel[data-target-pattern="abyssal"] .pattern-crown:not(.is-open),
-.star-wheel[data-target-pattern="abyssal"] .pattern-wave:not(.is-open) {
+.star-wheel[data-target-pattern="abyssal"] .pattern-wave:not(.is-open),
+.star-wheel[data-target-pattern="abyssal"] .pattern-polaris:not(.is-open),
+.star-wheel[data-target-pattern="polaris"] .pattern-mariner:not(.is-open),
+.star-wheel[data-target-pattern="polaris"] .pattern-crown:not(.is-open),
+.star-wheel[data-target-pattern="polaris"] .pattern-wave:not(.is-open),
+.star-wheel[data-target-pattern="polaris"] .pattern-abyssal:not(.is-open) {
   opacity: 0.3;
 }
 
@@ -1225,6 +1239,10 @@ h1 span {
 
 .key-abyssal {
   background: #ff9ec4;
+}
+
+.key-polaris {
+  background: #91c9ff;
 }
 
 .alignment-readout {
