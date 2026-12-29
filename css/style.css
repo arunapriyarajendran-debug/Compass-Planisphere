@@ -971,6 +971,10 @@ h1 span {
 }
 
 .score-row {
+  margin-bottom: 8px;
+}
+
+.combo-row {
   margin-bottom: 12px;
 }
 
