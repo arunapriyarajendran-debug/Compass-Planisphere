@@ -38,6 +38,8 @@ const alignmentInstructionElement = document.querySelector("#alignment-instructi
 const alignmentAngleElement = document.querySelector("#alignment-angle");
 const alignmentStatusElement = document.querySelector("#alignment-status");
 const scoreElement = document.querySelector("#score-value");
+const levelElement = document.querySelector("#level-value");
+const comboElement = document.querySelector("#combo-value");
 const stoneCountElement = document.querySelector("#stone-count");
 const stoneTrackElement = document.querySelector("#stone-track");
 const stepsElement = document.querySelector("#steps-left");
@@ -49,6 +51,7 @@ const ALIGNMENT_TOLERANCE = 6;
 const PERFECT_ALIGNMENT_TOLERANCE = 2;
 const MATCH_REWARD = 100;
 const PERFECT_ALIGNMENT_BONUS = 50;
+const COMBO_REWARD = 25;
 
 let player = { ...START };
 let stones = [];
@@ -58,6 +61,7 @@ let wheelRotation = 0;
 let dragAngle = null;
 let activePattern = "mariner";
 let score = 0;
+let comboStreak = 0;
 const matchedPatterns = new Set();
 
 function normalizeAngle(angle) {
@@ -74,42 +78,65 @@ function patternTargetRotation() {
 
 function updatePatternStatus(announceSelection = false) {
   const targetRotation = patternTargetRotation();
-  const targetAngle = Math.round(targetRotation) % 360;
   const activeButton = patternButtons.find((button) => button.dataset.pattern === activePattern);
   const patternName = activeButton.querySelector(".pattern-name").textContent;
   const isMatched = matchedPatterns.has(activePattern);
   const angleDifference = (wheelRotation - targetRotation + 540) % 360 - 180;
   const newlyMatched = !isMatched && Math.abs(angleDifference) <= ALIGNMENT_TOLERANCE;
+  let matchMessage = "";
+
+  if (newlyMatched) {
+    matchedPatterns.add(activePattern);
+    comboStreak += 1;
+    const precisionBonus = Math.abs(angleDifference) <= PERFECT_ALIGNMENT_TOLERANCE
+      ? PERFECT_ALIGNMENT_BONUS
+      : 0;
+    const comboBonus = Math.max(0, comboStreak - 1) * COMBO_REWARD;
+    const reward = MATCH_REWARD + precisionBonus + comboBonus;
+    score += reward;
+    scoreElement.textContent = String(score);
+    comboElement.textContent = `${comboStreak}x`;
+
+    const rewardParts = ["100 base"];
+    if (precisionBonus) rewardParts.push(`${precisionBonus} precision`);
+    if (comboBonus) rewardParts.push(`${comboBonus} combo (${comboStreak}x)`);
+
+    const nextButton = patternButtons.find((button) => !matchedPatterns.has(button.dataset.pattern));
+    if (nextButton) activePattern = nextButton.dataset.pattern;
+
+    const level = Math.min(matchedPatterns.size + 1, patternButtons.length);
+    const rewardText = `+${reward} pts (${rewardParts.join(" + ")})`;
+    matchMessage = matchedPatterns.size === patternButtons.length
+      ? `${patternName} matched! ${rewardText}. Level ${patternButtons.length} complete. Final score: ${score}.`
+      : `${patternName} matched! ${rewardText}. Level ${level} unlocked: ${nextButton.querySelector(".pattern-name").textContent}.`;
+  }
+
+  const allMatched = matchedPatterns.size === patternButtons.length;
+  const nextTargetRotation = allMatched ? 0 : patternTargetRotation();
+  const nextTargetAngle = Math.round(nextTargetRotation) % 360;
+  const nextActiveButton = patternButtons.find((button) => button.dataset.pattern === activePattern);
+  const nextPatternName = nextActiveButton.querySelector(".pattern-name").textContent;
 
   starWheelElement.dataset.targetPattern = activePattern;
-  alignmentInstructionElement.textContent = `Bring the ${patternName}'s brightest star to N.`;
-  alignmentAngleElement.textContent = `${String(targetAngle).padStart(3, "0")}°`;
-  if (newlyMatched) matchedPatterns.add(activePattern);
+  alignmentInstructionElement.textContent = allMatched
+    ? "All three constellations aligned. Chart complete!"
+    : `Bring the ${nextPatternName}'s brightest star to N.`;
+  alignmentAngleElement.textContent = allMatched ? "—" : `${String(nextTargetAngle).padStart(3, "0")}°`;
+  levelElement.textContent = String(Math.min(matchedPatterns.size + 1, patternButtons.length));
   patternButtons.forEach((button) => {
-    const selected = button === activeButton;
+    const selected = button === nextActiveButton;
     button.setAttribute("aria-pressed", String(selected));
     button.classList.toggle("is-matched", matchedPatterns.has(button.dataset.pattern));
     const name = button.querySelector(".pattern-name").textContent;
     button.setAttribute("aria-label", `${name} constellation${matchedPatterns.has(button.dataset.pattern) ? ", aligned" : ""}`);
   });
 
-  if (newlyMatched) {
-    const precisionBonus = Math.abs(angleDifference) <= PERFECT_ALIGNMENT_TOLERANCE
-      ? PERFECT_ALIGNMENT_BONUS
-      : 0;
-    const reward = MATCH_REWARD + precisionBonus;
-    score += reward;
-    scoreElement.textContent = String(score);
-    const rewardText = precisionBonus
-      ? `+${reward} points, including a +${precisionBonus} precision bonus.`
-      : `+${reward} points.`;
-    alignmentStatusElement.textContent = matchedPatterns.size === patternButtons.length
-      ? `All constellations aligned! ${rewardText} Final score: ${score}.`
-      : `${patternName} aligned! ${rewardText} ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`;
+  if (matchMessage) {
+    alignmentStatusElement.textContent = matchMessage;
   } else if (announceSelection) {
-    alignmentStatusElement.textContent = isMatched
-      ? `${patternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`
-      : `${patternName} selected. Rotate to ${String(targetAngle).padStart(3, "0")}° to align it. ${matchedPatterns.size} of ${patternButtons.length} matched.`;
+    alignmentStatusElement.textContent = matchedPatterns.has(activePattern)
+      ? `${nextPatternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`
+      : `${nextPatternName} selected. Rotate to ${String(nextTargetAngle).padStart(3, "0")}° to align it. ${matchedPatterns.size} of ${patternButtons.length} matched.`;
   }
 }
 
@@ -340,7 +367,9 @@ function startExpedition() {
   activePattern = "mariner";
   matchedPatterns.clear();
   score = 0;
+  comboStreak = 0;
   scoreElement.textContent = String(score);
+  comboElement.textContent = "0x";
   setWheelRotation(0);
   updatePatternStatus(true);
   messageElement.textContent = "The tide is calm. Your compass is ready.";
