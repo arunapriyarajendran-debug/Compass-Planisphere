@@ -80,6 +80,44 @@ body::after {
   }
 }
 
+@keyframes declination-isobars {
+  to {
+    transform: translateX(8%) rotate(360deg);
+  }
+}
+
+@keyframes declination-front {
+  to {
+    transform: translateX(70%) skewX(-16deg);
+  }
+}
+
+@keyframes declination-vortex {
+  to {
+    transform: translateX(280%) rotate(300deg);
+  }
+}
+
+@keyframes declination-flash {
+  0%,
+  68%,
+  100% {
+    opacity: 0;
+  }
+
+  70% {
+    opacity: 0.28;
+  }
+
+  72% {
+    opacity: 0.04;
+  }
+
+  74% {
+    opacity: 0.34;
+  }
+}
+
 @keyframes compass-glow {
   to {
     box-shadow: inset 0 0 0 5px rgba(131, 223, 208, 0.04), 0 0 32px rgba(79, 182, 183, 0.15);
@@ -273,6 +311,86 @@ h1 span {
   gap: 5px;
 }
 
+.declination-storms {
+  position: absolute;
+  z-index: 2;
+  inset: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.declination-storms::before,
+.declination-storms::after {
+  position: absolute;
+  inset: -45% -20%;
+  content: "";
+  pointer-events: none;
+}
+
+.declination-storms::before {
+  opacity: 0.52;
+  background: repeating-radial-gradient(
+    ellipse at 50% 50%,
+    transparent 0 20px,
+    rgba(173, 216, 229, 0.17) 21px,
+    transparent 22px 42px
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+  animation: declination-isobars 28s linear infinite;
+}
+
+.declination-storms::after {
+  opacity: 0.75;
+  background: linear-gradient(
+    105deg,
+    transparent 23%,
+    rgba(72, 111, 157, 0.05) 36%,
+    rgba(122, 170, 191, 0.2) 48%,
+    rgba(83, 114, 160, 0.13) 57%,
+    transparent 73%
+  );
+  transform: translateX(-70%) skewX(-16deg);
+  animation: declination-front 24s linear infinite;
+}
+
+.storm-vortex {
+  position: absolute;
+  top: -48%;
+  left: 0;
+  width: 48%;
+  height: 196%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(138, 183, 202, 0.18), transparent 61%),
+    radial-gradient(ellipse at 58% 42%, rgba(100, 112, 170, 0.2), transparent 69%);
+  filter: blur(9px);
+  opacity: 0.8;
+  animation: declination-vortex 27s linear infinite;
+}
+
+.storm-vortex-two {
+  top: -55%;
+  width: 40%;
+  opacity: 0.55;
+  animation-duration: 36s;
+  animation-delay: -17s;
+}
+
+.storm-flash {
+  position: absolute;
+  top: -15%;
+  left: 53%;
+  width: 2px;
+  height: 130%;
+  background: linear-gradient(transparent, rgba(193, 229, 232, 0.72), transparent);
+  box-shadow: 0 0 12px 2px rgba(151, 210, 220, 0.3);
+  opacity: 0;
+  transform: rotate(18deg);
+  animation: declination-flash 17s ease-in-out infinite;
+}
+
 .map-cell {
   position: relative;
   display: grid;
@@ -386,6 +504,12 @@ h1 span {
   border: 1px solid var(--green-dark);
   border-radius: 50%;
   background: #123b47;
+}
+
+.storm-dot {
+  border-color: #849abd;
+  background: #849abd;
+  box-shadow: 0 0 8px rgba(151, 177, 218, 0.72);
 }
 
 .player-dot {

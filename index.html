@@ -37,11 +37,17 @@
           </div>
           <div class="map-frame">
             <div class="map-grid" id="map-grid" role="grid" aria-label="Star chart of the open ocean"></div>
+            <div class="declination-storms" aria-hidden="true">
+              <span class="storm-vortex storm-vortex-one"></span>
+              <span class="storm-vortex storm-vortex-two"></span>
+              <span class="storm-flash"></span>
+            </div>
           </div>
           <div class="map-legend" aria-label="Map key">
             <span><i class="legend-dot player-dot"></i>You</span>
             <span><i class="legend-dot stone-dot"></i>Starstone</span>
             <span><i class="legend-dot water-dot"></i>Open water</span>
+            <span><i class="legend-dot storm-dot"></i>Declination storm</span>
           </div>
           <p class="game-message" id="game-message" role="status" aria-live="polite">The tide is calm. Your compass is ready.</p>
         </section>
