@@ -118,6 +118,8 @@ function updatePatternStatus(announceSelection = false) {
   const allMatched = matchedPatterns.size === patternButtons.length;
   const nextTargetRotation = allMatched ? 0 : patternTargetRotation();
   const nextTargetAngle = Math.round(nextTargetRotation) % 360;
+  const nextLevelIndex = Math.min(matchedPatterns.size, LEVEL_TOLERANCES.length - 1);
+  const nextAlignmentTolerance = LEVEL_TOLERANCES[nextLevelIndex];
   const nextActiveButton = patternButtons.find((button) => button.dataset.pattern === activePattern);
   const nextPatternName = nextActiveButton.querySelector(".pattern-name").textContent;
 
@@ -126,7 +128,7 @@ function updatePatternStatus(announceSelection = false) {
     ? "All three constellations aligned. Chart complete!"
     : `Bring the ${nextPatternName}'s brightest star to N.`;
   alignmentAngleElement.textContent = allMatched ? "—" : `${String(nextTargetAngle).padStart(3, "0")}°`;
-  alignmentToleranceElement.textContent = allMatched ? "—" : `±${alignmentTolerance}°`;
+  alignmentToleranceElement.textContent = allMatched ? "—" : `±${nextAlignmentTolerance}°`;
   levelElement.textContent = String(Math.min(matchedPatterns.size + 1, patternButtons.length));
   patternButtons.forEach((button) => {
     const selected = button === nextActiveButton;
@@ -145,7 +147,7 @@ function updatePatternStatus(announceSelection = false) {
   } else if (announceSelection) {
     alignmentStatusElement.textContent = matchedPatterns.has(activePattern)
       ? `${nextPatternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`
-      : `Level ${levelIndex + 1}: rotate to ${String(nextTargetAngle).padStart(3, "0")}° within ±${alignmentTolerance}°. ${matchedPatterns.size} of ${patternButtons.length} matched.`;
+      : `Level ${nextLevelIndex + 1}: rotate to ${String(nextTargetAngle).padStart(3, "0")}° within ±${nextAlignmentTolerance}°. ${matchedPatterns.size} of ${patternButtons.length} matched.`;
   }
 }
 
