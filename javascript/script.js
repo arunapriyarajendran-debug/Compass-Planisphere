@@ -87,6 +87,7 @@ function updatePatternStatus(announceSelection = false) {
 
   if (newlyMatched) {
     matchedPatterns.add(activePattern);
+    starWheelElement.querySelector(`.pattern-${activePattern}`).classList.add("is-open");
     comboStreak += 1;
     const precisionBonus = Math.abs(angleDifference) <= PERFECT_ALIGNMENT_TOLERANCE
       ? PERFECT_ALIGNMENT_BONUS
@@ -107,8 +108,8 @@ function updatePatternStatus(announceSelection = false) {
     const level = Math.min(matchedPatterns.size + 1, patternButtons.length);
     const rewardText = `+${reward} pts (${rewardParts.join(" + ")})`;
     matchMessage = matchedPatterns.size === patternButtons.length
-      ? `${patternName} matched! ${rewardText}. Level ${patternButtons.length} complete. Final score: ${score}.`
-      : `${patternName} matched! ${rewardText}. Level ${level} unlocked: ${nextButton.querySelector(".pattern-name").textContent}.`;
+      ? `${patternName} portal activated! ${rewardText}. Level ${patternButtons.length} complete. Final score: ${score}.`
+      : `${patternName} portal activated! ${rewardText}. Level ${level} unlocked: ${nextButton.querySelector(".pattern-name").textContent}.`;
   }
 
   const allMatched = matchedPatterns.size === patternButtons.length;
@@ -370,6 +371,9 @@ function startExpedition() {
   comboStreak = 0;
   scoreElement.textContent = String(score);
   comboElement.textContent = "0x";
+  starWheelElement.querySelectorAll(".constellation > g.is-open").forEach((pattern) => {
+    pattern.classList.remove("is-open");
+  });
   setWheelRotation(0);
   updatePatternStatus(true);
   messageElement.textContent = "The tide is calm. Your compass is ready.";
