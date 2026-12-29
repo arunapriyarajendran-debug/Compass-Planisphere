@@ -29,8 +29,17 @@ const STORM_DIFFICULTY = [
     blockedRoutes: 5,
     alignmentShift: 20,
     matchTimeBonus: 12
+  },
+  {
+    warningSeconds: 2,
+    durationSeconds: 16,
+    intervalSeconds: 18,
+    blockedRoutes: 6,
+    alignmentShift: 24,
+    matchTimeBonus: 15
   }
 ];
+const FINAL_PORTAL_PATTERN = "abyssal";
 const START = { x: 3, y: 3 };
 const DIRECTIONS = {
   north: { x: 0, y: -1 },
@@ -83,8 +92,9 @@ const timerElement = document.querySelector("#timer-remaining");
 const stormStatusElement = document.querySelector("#storm-event-status");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
-const LEVEL_TOLERANCES = [6, 4, 2];
-const LEVEL_SCORE_TARGETS = [100, 225, 375];
+const LEVEL_TOLERANCES = [6, 4, 2, 1];
+const LEVEL_SCORE_TARGETS = [100, 225, 375, 550];
+const FINAL_LEVEL = LEVEL_SCORE_TARGETS.length;
 const MATCH_REWARD = 100;
 const PERFECT_ALIGNMENT_BONUS = 50;
 const COMBO_REWARD = 25;
@@ -230,7 +240,11 @@ function startDeclinationStorm(now) {
     const patternName = patternButtons.find((button) => button.dataset.pattern === activePattern)
       .querySelector(".pattern-name").textContent;
     const offsetText = `${stormOffset > 0 ? "+" : ""}${stormOffset}°`;
-    alignmentStatusElement.textContent = `Level ${stormDifficultyLevel} storm shifts ${patternName} by ${offsetText}. Re-align for +${difficulty.matchTimeBonus}s.`;
+    alignmentStatusElement.textContent = activePattern === FINAL_PORTAL_PATTERN
+      ? stormDifficultyLevel === FINAL_LEVEL
+        ? `Level 4 portal storm shifts the gate by ${offsetText}. Align within ±1° to open it for +${difficulty.matchTimeBonus}s.`
+        : `The Abyssal Gate needs a Level 4 storm. Current surge shifts it by ${offsetText}.`
+      : `Level ${stormDifficultyLevel} storm shifts ${patternName} by ${offsetText}. Re-align for +${difficulty.matchTimeBonus}s.`;
   }
   messageElement.textContent = `Level ${stormDifficultyLevel} storm closes ${blockedRouteKeys.size} sea lanes for ${difficulty.durationSeconds}s.`;
 }
@@ -269,7 +283,9 @@ function updateStormWatch(now) {
     renderMap();
     updatePatternStatus(false, false);
     if (challengeShifted && matchedPatterns.size < patternButtons.length) {
-      alignmentStatusElement.textContent = "The magnetic front has passed. Constellation bearings are steady again.";
+      alignmentStatusElement.textContent = activePattern === FINAL_PORTAL_PATTERN && currentLevel === FINAL_LEVEL
+        ? "The Level 4 front passed. The Abyssal Gate awaits the next portal storm."
+        : "The magnetic front has passed. Constellation bearings are steady again.";
     }
     messageElement.textContent = "The magnetic front has passed. All sea lanes are open again.";
   }
