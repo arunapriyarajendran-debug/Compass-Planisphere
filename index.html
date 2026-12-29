@@ -144,6 +144,14 @@
                 <span class="wheel-turn-step">+15°</span>
               </button>
             </div>
+            <div class="wheel-precision-controls" role="group" aria-label="Precise star wheel controls">
+              <button type="button" data-wheel-turn="-1" aria-label="Rotate star wheel anticlockwise 1 degree">−1°</button>
+              <label for="wheel-angle">Set angle
+                <input id="wheel-angle" class="wheel-angle-input" type="number" min="0" max="359" step="1" value="0" inputmode="numeric">
+                <span>°</span>
+              </label>
+              <button type="button" data-wheel-turn="1" aria-label="Rotate star wheel clockwise 1 degree">+1°</button>
+            </div>
             <p class="pattern-select-label">LEVEL TARGET · NEXT TARGET UNLOCKS AT SCORE</p>
             <div class="constellation-guide" role="group" aria-label="Choose a constellation to align">
               <button type="button" class="constellation-target" data-pattern="mariner" aria-pressed="true">
@@ -162,10 +170,11 @@
                 <span>ALIGN AT</span>
                 <span id="alignment-angle">000°</span>
                 <span class="target-tolerance" id="alignment-tolerance">±6°</span>
+                <span class="storm-alignment-offset" id="storm-alignment-offset" hidden></span>
               </strong>
             </div>
             <p class="alignment-status" id="alignment-status" role="status" aria-live="polite">0 of 3 constellations aligned.</p>
-            <p class="wheel-hint">Drag or use ← →. Match the bright star with N.</p>
+            <p class="wheel-hint">Drag, use ← →, or set a precise angle. Match the bright star with N.</p>
             <p class="reward-hint">+100 per match · up to +50 precision · combo +25 pts · +5s at 2x / +10s at 3x</p>
           </section>
 

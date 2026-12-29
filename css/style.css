@@ -815,6 +815,11 @@ h1 span {
   outline-offset: 3px;
 }
 
+.star-wheel.is-storm-challenge {
+  border-color: rgba(170, 162, 214, 0.68);
+  box-shadow: inset 0 0 0 5px rgba(170, 162, 214, 0.07), 0 0 24px rgba(143, 132, 203, 0.2);
+}
+
 .star-wheel.is-dragging {
   cursor: grabbing;
 }
@@ -1025,6 +1030,73 @@ h1 span {
   font-variant-numeric: tabular-nums;
 }
 
+.wheel-precision-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 8px 0 2px;
+}
+
+.wheel-precision-controls button {
+  min-width: 34px;
+  padding: 5px 4px;
+  border: 1px solid rgba(131, 223, 208, 0.2);
+  border-radius: 5px;
+  background: rgba(18, 57, 67, 0.72);
+  color: var(--green);
+  cursor: pointer;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.wheel-precision-controls button:hover,
+.wheel-precision-controls button:focus-visible {
+  border-color: rgba(131, 223, 208, 0.55);
+  background: #19505a;
+  outline: none;
+}
+
+.wheel-precision-controls label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dim);
+  font-family: Consolas, monospace;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.wheel-angle-input {
+  width: 61px;
+  padding: 5px 3px;
+  border: 1px solid rgba(131, 223, 208, 0.2);
+  border-radius: 5px;
+  background: rgba(7, 23, 34, 0.82);
+  color: var(--gold);
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-angle-input:focus-visible {
+  border-color: rgba(241, 202, 131, 0.7);
+  outline: 2px solid rgba(241, 202, 131, 0.28);
+  outline-offset: 1px;
+}
+
+.wheel-angle-input:invalid {
+  border-color: rgba(255, 133, 133, 0.76);
+}
+
+.wheel-precision-controls button:disabled,
+.wheel-angle-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
 .constellation-guide {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1159,6 +1231,13 @@ h1 span {
 .alignment-readout strong .target-tolerance {
   color: var(--green);
   font-size: 8px;
+}
+
+.alignment-readout strong .storm-alignment-offset {
+  color: #c7b9e7;
+  font-size: 8px;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
 }
 
 .alignment-status {
