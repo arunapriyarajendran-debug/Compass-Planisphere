@@ -33,6 +33,10 @@ const directionElement = document.querySelector("#compass-title");
 const azimuthElement = document.querySelector("#azimuth-value");
 const starWheelElement = document.querySelector("#star-wheel");
 const wheelRotationElement = document.querySelector("#wheel-rotation");
+const patternButtons = Array.from(document.querySelectorAll("[data-pattern]"));
+const alignmentInstructionElement = document.querySelector("#alignment-instruction");
+const alignmentAngleElement = document.querySelector("#alignment-angle");
+const alignmentStatusElement = document.querySelector("#alignment-status");
 const stoneCountElement = document.querySelector("#stone-count");
 const stoneTrackElement = document.querySelector("#stone-track");
 const stepsElement = document.querySelector("#steps-left");
@@ -40,6 +44,7 @@ const coordinateElement = document.querySelector("#coordinate");
 const resetButton = document.querySelector("#reset-button");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
+const ALIGNMENT_TOLERANCE = 6;
 
 let player = { ...START };
 let stones = [];
@@ -47,9 +52,51 @@ let stepsLeft = STARTING_STEPS;
 let gameOver = false;
 let wheelRotation = 0;
 let dragAngle = null;
+let activePattern = "mariner";
+const matchedPatterns = new Set();
 
 function normalizeAngle(angle) {
   return (angle % 360 + 360) % 360;
+}
+
+function patternTargetRotation() {
+  const targetStar = starWheelElement.querySelector(`.pattern-${activePattern} .target-star`);
+  const x = Number(targetStar.getAttribute("cx")) - 50;
+  const northOffset = 50 - Number(targetStar.getAttribute("cy"));
+  const starBearing = normalizeAngle(Math.atan2(x, northOffset) * (180 / Math.PI));
+  return normalizeAngle(-starBearing);
+}
+
+function updatePatternStatus(announceSelection = false) {
+  const targetRotation = patternTargetRotation();
+  const targetAngle = Math.round(targetRotation) % 360;
+  const activeButton = patternButtons.find((button) => button.dataset.pattern === activePattern);
+  const patternName = activeButton.querySelector(".pattern-name").textContent;
+  const isMatched = matchedPatterns.has(activePattern);
+  const angleDifference = (wheelRotation - targetRotation + 540) % 360 - 180;
+  const newlyMatched = !isMatched && Math.abs(angleDifference) <= ALIGNMENT_TOLERANCE;
+
+  starWheelElement.dataset.targetPattern = activePattern;
+  alignmentInstructionElement.textContent = `Bring the ${patternName}'s brightest star to N.`;
+  alignmentAngleElement.textContent = `${String(targetAngle).padStart(3, "0")}°`;
+  if (newlyMatched) matchedPatterns.add(activePattern);
+  patternButtons.forEach((button) => {
+    const selected = button === activeButton;
+    button.setAttribute("aria-pressed", String(selected));
+    button.classList.toggle("is-matched", matchedPatterns.has(button.dataset.pattern));
+    const name = button.querySelector(".pattern-name").textContent;
+    button.setAttribute("aria-label", `${name} constellation${matchedPatterns.has(button.dataset.pattern) ? ", aligned" : ""}`);
+  });
+
+  if (newlyMatched) {
+    alignmentStatusElement.textContent = matchedPatterns.size === patternButtons.length
+      ? `All constellations aligned! ${matchedPatterns.size} of ${patternButtons.length} patterns matched.`
+      : `${patternName} aligned! ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`;
+  } else if (announceSelection) {
+    alignmentStatusElement.textContent = isMatched
+      ? `${patternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`
+      : `${patternName} selected. Rotate to ${String(targetAngle).padStart(3, "0")}° to align it. ${matchedPatterns.size} of ${patternButtons.length} matched.`;
+  }
 }
 
 function setWheelRotation(angle) {
@@ -59,6 +106,7 @@ function setWheelRotation(angle) {
   starWheelElement.setAttribute("aria-valuenow", String(displayedAngle));
   starWheelElement.setAttribute("aria-valuetext", `${displayedAngle} degrees clockwise`);
   wheelRotationElement.textContent = `${String(displayedAngle).padStart(3, "0")}°`;
+  updatePatternStatus();
 }
 
 function getPointerAngle(event) {
@@ -77,6 +125,13 @@ function endWheelDrag() {
 wheelTurnButtons.forEach((button) => {
   button.addEventListener("click", () => {
     setWheelRotation(wheelRotation + Number(button.dataset.wheelTurn));
+  });
+});
+
+patternButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    activePattern = button.dataset.pattern;
+    updatePatternStatus(true);
   });
 });
 
@@ -268,7 +323,10 @@ function startExpedition() {
   stones = createStones();
   stepsLeft = STARTING_STEPS;
   gameOver = false;
+  activePattern = "mariner";
+  matchedPatterns.clear();
   setWheelRotation(0);
+  updatePatternStatus(true);
   messageElement.textContent = "The tide is calm. Your compass is ready.";
   updateInterface();
 }
