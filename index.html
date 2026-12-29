@@ -133,7 +133,7 @@
                 <span class="wheel-turn-step">+15°</span>
               </button>
             </div>
-            <p class="pattern-select-label">CHOOSE A CONSTELLATION TO ALIGN</p>
+            <p class="pattern-select-label">LEVEL TARGET · NEXT STAR UNLOCKS ON MATCH</p>
             <div class="constellation-guide" role="group" aria-label="Choose a constellation to align">
               <button type="button" class="constellation-target" data-pattern="mariner" aria-pressed="true">
                 <i class="constellation-key key-mariner"></i><span class="pattern-name">Mariner</span><span class="pattern-complete" aria-hidden="true">✓</span>
@@ -147,7 +147,11 @@
             </div>
             <div class="alignment-readout">
               <span id="alignment-instruction">Bring the Mariner's brightest star to north.</span>
-              <strong><span>ALIGN AT</span><span id="alignment-angle">000°</span></strong>
+              <strong>
+                <span>ALIGN AT</span>
+                <span id="alignment-angle">000°</span>
+                <span class="target-tolerance" id="alignment-tolerance">±6°</span>
+              </strong>
             </div>
             <p class="alignment-status" id="alignment-status" role="status" aria-live="polite">0 of 3 constellations aligned.</p>
             <p class="wheel-hint">Drag or use ← →. Match the bright star with N.</p>

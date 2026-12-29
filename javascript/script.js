@@ -36,6 +36,7 @@ const wheelRotationElement = document.querySelector("#wheel-rotation");
 const patternButtons = Array.from(document.querySelectorAll("[data-pattern]"));
 const alignmentInstructionElement = document.querySelector("#alignment-instruction");
 const alignmentAngleElement = document.querySelector("#alignment-angle");
+const alignmentToleranceElement = document.querySelector("#alignment-tolerance");
 const alignmentStatusElement = document.querySelector("#alignment-status");
 const scoreElement = document.querySelector("#score-value");
 const levelElement = document.querySelector("#level-value");
@@ -47,8 +48,8 @@ const coordinateElement = document.querySelector("#coordinate");
 const resetButton = document.querySelector("#reset-button");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
-const ALIGNMENT_TOLERANCE = 6;
-const PERFECT_ALIGNMENT_TOLERANCE = 2;
+const LEVEL_TOLERANCES = [6, 4, 2];
+const PERFECT_ALIGNMENT_TOLERANCE = 1;
 const MATCH_REWARD = 100;
 const PERFECT_ALIGNMENT_BONUS = 50;
 const COMBO_REWARD = 25;
@@ -78,11 +79,13 @@ function patternTargetRotation() {
 
 function updatePatternStatus(announceSelection = false) {
   const targetRotation = patternTargetRotation();
+  const levelIndex = Math.min(matchedPatterns.size, LEVEL_TOLERANCES.length - 1);
+  const alignmentTolerance = LEVEL_TOLERANCES[levelIndex];
   const activeButton = patternButtons.find((button) => button.dataset.pattern === activePattern);
   const patternName = activeButton.querySelector(".pattern-name").textContent;
   const isMatched = matchedPatterns.has(activePattern);
   const angleDifference = (wheelRotation - targetRotation + 540) % 360 - 180;
-  const newlyMatched = !isMatched && Math.abs(angleDifference) <= ALIGNMENT_TOLERANCE;
+  const newlyMatched = !isMatched && Math.abs(angleDifference) <= alignmentTolerance;
   let matchMessage = "";
 
   if (newlyMatched) {
@@ -123,13 +126,18 @@ function updatePatternStatus(announceSelection = false) {
     ? "All three constellations aligned. Chart complete!"
     : `Bring the ${nextPatternName}'s brightest star to N.`;
   alignmentAngleElement.textContent = allMatched ? "—" : `${String(nextTargetAngle).padStart(3, "0")}°`;
+  alignmentToleranceElement.textContent = allMatched ? "—" : `±${alignmentTolerance}°`;
   levelElement.textContent = String(Math.min(matchedPatterns.size + 1, patternButtons.length));
   patternButtons.forEach((button) => {
     const selected = button === nextActiveButton;
     button.setAttribute("aria-pressed", String(selected));
+    button.disabled = allMatched || !selected;
     button.classList.toggle("is-matched", matchedPatterns.has(button.dataset.pattern));
     const name = button.querySelector(".pattern-name").textContent;
-    button.setAttribute("aria-label", `${name} constellation${matchedPatterns.has(button.dataset.pattern) ? ", aligned" : ""}`);
+    const state = matchedPatterns.has(button.dataset.pattern)
+      ? ", aligned"
+      : selected ? ", current level target" : ", locked until the next level";
+    button.setAttribute("aria-label", `${name} constellation${state}`);
   });
 
   if (matchMessage) {
@@ -137,7 +145,7 @@ function updatePatternStatus(announceSelection = false) {
   } else if (announceSelection) {
     alignmentStatusElement.textContent = matchedPatterns.has(activePattern)
       ? `${nextPatternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`
-      : `${nextPatternName} selected. Rotate to ${String(nextTargetAngle).padStart(3, "0")}° to align it. ${matchedPatterns.size} of ${patternButtons.length} matched.`;
+      : `Level ${levelIndex + 1}: rotate to ${String(nextTargetAngle).padStart(3, "0")}° within ±${alignmentTolerance}°. ${matchedPatterns.size} of ${patternButtons.length} matched.`;
   }
 }
 
