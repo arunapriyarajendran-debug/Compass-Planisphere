@@ -4,6 +4,11 @@ const GRID_SIZE = 7;
 const TOTAL_STONES = 3;
 const STARTING_STEPS = 45;
 const STARTING_SECONDS = 120;
+const STORM_FIRST_WARNING_DELAY_SECONDS = 12;
+const STORM_WARNING_SECONDS = 5;
+const STORM_DURATION_SECONDS = 10;
+const STORM_INTERVAL_SECONDS = 28;
+const STORM_BLOCKED_ROUTE_COUNT = 3;
 const START = { x: 3, y: 3 };
 const DIRECTIONS = {
   north: { x: 0, y: -1 },
@@ -51,6 +56,7 @@ const stepsElement = document.querySelector("#steps-left");
 const coordinateElement = document.querySelector("#coordinate");
 const resetButton = document.querySelector("#reset-button");
 const timerElement = document.querySelector("#timer-remaining");
+const stormStatusElement = document.querySelector("#storm-event-status");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
 const LEVEL_TOLERANCES = [6, 4, 2];
@@ -72,6 +78,11 @@ let comboStreak = 0;
 let timeRemaining = STARTING_SECONDS;
 let timerDeadline = 0;
 let timerInterval = null;
+let stormPhase = "calm";
+let nextStormAt = 0;
+let stormEndsAt = 0;
+let lastStormStatusText = "";
+const blockedRouteKeys = new Set();
 const matchedPatterns = new Set();
 
 function normalizeAngle(angle) {
