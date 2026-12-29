@@ -483,6 +483,10 @@ wheelAngleInput.addEventListener("input", () => {
   setWheelRotation(wheelAngleInput.valueAsNumber);
 });
 
+wheelAngleInput.addEventListener("change", () => {
+  wheelAngleInput.reportValidity();
+});
+
 patternButtons.forEach((button) => {
   button.addEventListener("click", () => {
     activePattern = button.dataset.pattern;
