@@ -41,6 +41,9 @@ const alignmentToleranceElement = document.querySelector("#alignment-tolerance")
 const alignmentStatusElement = document.querySelector("#alignment-status");
 const scoreElement = document.querySelector("#score-value");
 const levelElement = document.querySelector("#level-value");
+const targetScoreElement = document.querySelector("#target-score");
+const scoreTrackElement = document.querySelector("#score-track");
+const scoreProgressElement = document.querySelector("#score-progress");
 const comboElement = document.querySelector("#combo-value");
 const stoneCountElement = document.querySelector("#stone-count");
 const stoneTrackElement = document.querySelector("#stone-track");
@@ -51,6 +54,7 @@ const timerElement = document.querySelector("#timer-remaining");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
 const LEVEL_TOLERANCES = [6, 4, 2];
+const LEVEL_SCORE_TARGETS = [100, 225, 375];
 const MATCH_REWARD = 100;
 const PERFECT_ALIGNMENT_BONUS = 50;
 const COMBO_REWARD = 25;
@@ -62,6 +66,7 @@ let gameOver = false;
 let wheelRotation = 0;
 let dragAngle = null;
 let activePattern = "mariner";
+let currentLevel = 1;
 let score = 0;
 let comboStreak = 0;
 let timeRemaining = STARTING_SECONDS;
@@ -130,8 +135,8 @@ function patternTargetRotation() {
 
 function updatePatternStatus(announceSelection = false) {
   const targetRotation = patternTargetRotation();
-  const levelIndex = Math.min(matchedPatterns.size, LEVEL_TOLERANCES.length - 1);
-  const alignmentTolerance = LEVEL_TOLERANCES[levelIndex];
+  const alignmentTolerance = LEVEL_TOLERANCES[currentLevel - 1];
+  const currentScoreTarget = LEVEL_SCORE_TARGETS[currentLevel - 1];
   const activeButton = patternButtons.find((button) => button.dataset.pattern === activePattern);
   const patternName = activeButton.querySelector(".pattern-name").textContent;
   const isMatched = matchedPatterns.has(activePattern);
@@ -159,23 +164,29 @@ function updatePatternStatus(announceSelection = false) {
     if (comboBonus) rewardParts.push(`${comboBonus} combo (${comboStreak}x)`);
 
     const nextButton = patternButtons.find((button) => !matchedPatterns.has(button.dataset.pattern));
-    if (nextButton) activePattern = nextButton.dataset.pattern;
+    const targetReached = score >= currentScoreTarget;
+    if (targetReached && nextButton && currentLevel < LEVEL_SCORE_TARGETS.length) {
+      currentLevel += 1;
+      activePattern = nextButton.dataset.pattern;
+    }
 
-    const level = Math.min(matchedPatterns.size + 1, patternButtons.length);
     const rewardText = `+${reward} pts (${rewardParts.join(" + ")})`;
     const timeMessage = timeBonus ? ` +${timeBonus}s added to the clock.` : "";
     matchMessage = matchedPatterns.size === patternButtons.length
-      ? `${patternName} portal activated! ${rewardText}.${timeMessage} Level ${patternButtons.length} complete. Final score: ${score}.`
-      : `${patternName} portal activated! ${rewardText}.${timeMessage} Level ${level} unlocked: ${nextButton.querySelector(".pattern-name").textContent}.`;
+      ? `${patternName} portal activated! ${rewardText}.${timeMessage} Level ${currentLevel} complete at ${currentScoreTarget} pts. Final score: ${score}.`
+      : targetReached
+        ? `${patternName} portal activated! ${rewardText}.${timeMessage} Target ${currentScoreTarget} reached. Level ${currentLevel} unlocked: ${nextButton.querySelector(".pattern-name").textContent}.`
+        : `${patternName} portal activated! ${rewardText}.${timeMessage} Score ${score} of ${currentScoreTarget}; keep matching to progress.`;
   }
 
   const allMatched = matchedPatterns.size === patternButtons.length;
   const nextTargetRotation = allMatched ? 0 : patternTargetRotation();
   const nextTargetAngle = Math.round(nextTargetRotation) % 360;
-  const nextLevelIndex = Math.min(matchedPatterns.size, LEVEL_TOLERANCES.length - 1);
-  const nextAlignmentTolerance = LEVEL_TOLERANCES[nextLevelIndex];
+  const nextAlignmentTolerance = LEVEL_TOLERANCES[currentLevel - 1];
+  const nextScoreTarget = LEVEL_SCORE_TARGETS[currentLevel - 1];
   const nextActiveButton = patternButtons.find((button) => button.dataset.pattern === activePattern);
   const nextPatternName = nextActiveButton.querySelector(".pattern-name").textContent;
+  const scoreProgress = Math.min(100, Math.round(score / nextScoreTarget * 100));
 
   starWheelElement.dataset.targetPattern = activePattern;
   alignmentInstructionElement.textContent = allMatched
@@ -183,7 +194,11 @@ function updatePatternStatus(announceSelection = false) {
     : `Bring the ${nextPatternName}'s brightest star to N.`;
   alignmentAngleElement.textContent = allMatched ? "—" : `${String(nextTargetAngle).padStart(3, "0")}°`;
   alignmentToleranceElement.textContent = allMatched ? "—" : `±${nextAlignmentTolerance}°`;
-  levelElement.textContent = String(Math.min(matchedPatterns.size + 1, patternButtons.length));
+  levelElement.textContent = String(currentLevel);
+  targetScoreElement.textContent = String(nextScoreTarget);
+  scoreProgressElement.style.width = `${scoreProgress}%`;
+  scoreTrackElement.setAttribute("aria-valuenow", String(scoreProgress));
+  scoreTrackElement.setAttribute("aria-valuetext", `${score} of ${nextScoreTarget} points`);
   patternButtons.forEach((button) => {
     const selected = button === nextActiveButton;
     button.setAttribute("aria-pressed", String(selected));
@@ -205,7 +220,7 @@ function updatePatternStatus(announceSelection = false) {
   } else if (announceSelection) {
     alignmentStatusElement.textContent = matchedPatterns.has(activePattern)
       ? `${nextPatternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`
-      : `Level ${nextLevelIndex + 1}: rotate to ${String(nextTargetAngle).padStart(3, "0")}° within ±${nextAlignmentTolerance}°. ${matchedPatterns.size} of ${patternButtons.length} matched.`;
+      : `Level ${currentLevel}: reach ${nextScoreTarget} points; rotate to ${String(nextTargetAngle).padStart(3, "0")}° within ±${nextAlignmentTolerance}°.`;
   }
 }
 
@@ -441,6 +456,7 @@ function startExpedition() {
   stepsLeft = STARTING_STEPS;
   gameOver = false;
   activePattern = "mariner";
+  currentLevel = 1;
   matchedPatterns.clear();
   score = 0;
   comboStreak = 0;
