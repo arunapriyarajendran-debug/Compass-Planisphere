@@ -37,9 +37,17 @@ const STORM_DIFFICULTY = [
     blockedRoutes: 6,
     alignmentShift: 24,
     matchTimeBonus: 15
+  },
+  {
+    warningSeconds: 2,
+    durationSeconds: 18,
+    intervalSeconds: 16,
+    blockedRoutes: 7,
+    alignmentShift: 28,
+    matchTimeBonus: 18
   }
 ];
-const FINAL_PORTAL_PATTERN = "abyssal";
+const FINAL_PORTAL_PATTERN = "polaris";
 const START = { x: 3, y: 3 };
 const DIRECTIONS = {
   north: { x: 0, y: -1 },
@@ -95,8 +103,8 @@ const timerElement = document.querySelector("#timer-remaining");
 const stormStatusElement = document.querySelector("#storm-event-status");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
 const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
-const LEVEL_TOLERANCES = [6, 4, 2, 1];
-const LEVEL_SCORE_TARGETS = [100, 225, 375, 550];
+const LEVEL_TOLERANCES = [6, 4, 2, 1, 1];
+const LEVEL_SCORE_TARGETS = [100, 225, 375, 550, 750];
 const FINAL_LEVEL = LEVEL_SCORE_TARGETS.length;
 const MATCH_REWARD = 100;
 const PERFECT_ALIGNMENT_BONUS = 50;
@@ -245,8 +253,8 @@ function startDeclinationStorm(now) {
     const offsetText = `${stormOffset > 0 ? "+" : ""}${stormOffset}°`;
     alignmentStatusElement.textContent = activePattern === FINAL_PORTAL_PATTERN
       ? stormDifficultyLevel === FINAL_LEVEL
-        ? `Level 4 portal storm shifts the gate by ${offsetText}. Align within ±1° to open it for +${difficulty.matchTimeBonus}s.`
-        : `The Abyssal Gate needs a Level 4 storm. Current surge shifts it by ${offsetText}.`
+        ? `Level ${FINAL_LEVEL} portal storm shifts the ${patternName} by ${offsetText}. Align within ±${LEVEL_TOLERANCES[FINAL_LEVEL - 1]}° to open it for +${difficulty.matchTimeBonus}s.`
+        : `The ${patternName} needs a Level ${FINAL_LEVEL} storm. Current surge shifts it by ${offsetText}.`
       : `Level ${stormDifficultyLevel} storm shifts ${patternName} by ${offsetText}. Re-align for +${difficulty.matchTimeBonus}s.`;
   }
   messageElement.textContent = `Level ${stormDifficultyLevel} storm closes ${blockedRouteKeys.size} sea lanes for ${difficulty.durationSeconds}s.`;
@@ -287,7 +295,7 @@ function updateStormWatch(now) {
     updatePatternStatus(false, false);
     if (challengeShifted && matchedPatterns.size < patternButtons.length) {
       alignmentStatusElement.textContent = activePattern === FINAL_PORTAL_PATTERN && currentLevel === FINAL_LEVEL
-        ? "The Level 4 front passed. The Abyssal Gate awaits the next portal storm."
+        ? `The Level ${FINAL_LEVEL} front passed. The Polaris Crown awaits the next portal storm.`
         : "The magnetic front has passed. Constellation bearings are steady again.";
     }
     messageElement.textContent = "The magnetic front has passed. All sea lanes are open again.";
@@ -392,9 +400,9 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
   starWheelElement.classList.toggle("is-final-portal-challenge", isFinalPortal);
   starWheelElement.classList.toggle("is-final-portal-ready", finalPortalReady);
   alignmentInstructionElement.textContent = allMatched
-    ? "The Abyssal Gate is open. The sky portal challenge is complete!"
+    ? "The Polaris Crown is open. The final sky portal challenge is complete!"
     : finalPortalAwaitingStorm
-      ? "The Abyssal Gate opens only during a Level 4 storm."
+      ? `The ${nextPatternName} opens only during a Level ${FINAL_LEVEL} storm.`
     : showStormShift
       ? `Storm shift: bring the ${nextPatternName}'s brightest star to N.`
       : `Bring the ${nextPatternName}'s brightest star to N.`;
@@ -430,8 +438,8 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
     alignmentStatusElement.textContent = matchMessage;
   } else if (finalPortalAwaitingStorm) {
     alignmentStatusElement.textContent = isAligned
-      ? "Abyssal Gate aligned. Wait for a Level 4 storm to open the sky portal."
-      : `Final portal challenge: align within ±${nextAlignmentTolerance}° during a Level 4 storm.`;
+      ? `${nextPatternName} aligned. Wait for a Level ${FINAL_LEVEL} storm to open the sky portal.`
+      : `Final portal challenge: align within ±${nextAlignmentTolerance}° during a Level ${FINAL_LEVEL} storm.`;
   } else if (announceSelection) {
     alignmentStatusElement.textContent = matchedPatterns.has(activePattern)
       ? `${nextPatternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`

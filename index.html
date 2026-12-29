@@ -142,6 +142,19 @@
                     <circle cx="50" cy="65" r="2" />
                     <text x="48" y="8">G</text>
                   </g>
+                  <g class="pattern-polaris">
+                    <path d="M50 12 67 27 61 50 39 50 33 27 50 12 M33 27 50 35 67 27 M39 50 50 43 61 50 M50 35 50 43" />
+                    <circle cx="50" cy="12" r="1.8" />
+                    <circle class="sky-portal portal-outer" cx="67" cy="27" r="8" />
+                    <circle class="sky-portal portal-inner" cx="67" cy="27" r="5.2" />
+                    <circle class="target-star" cx="67" cy="27" r="2.7" />
+                    <circle cx="61" cy="50" r="2" />
+                    <circle cx="39" cy="50" r="2" />
+                    <circle cx="33" cy="27" r="1.8" />
+                    <circle cx="50" cy="35" r="2" />
+                    <circle cx="50" cy="43" r="2" />
+                    <text x="71" y="24">P</text>
+                  </g>
                 </svg>
                 <span class="wheel-pole"></span>
               </div>
@@ -180,6 +193,9 @@
               <button type="button" class="constellation-target" data-pattern="abyssal" aria-pressed="false">
                 <i class="constellation-key key-abyssal"></i><span class="pattern-name">Abyssal Gate</span><span class="pattern-complete" aria-hidden="true">✓</span>
               </button>
+              <button type="button" class="constellation-target" data-pattern="polaris" aria-pressed="false">
+                <i class="constellation-key key-polaris"></i><span class="pattern-name">Polaris Crown</span><span class="pattern-complete" aria-hidden="true">✓</span>
+              </button>
             </div>
             <div class="alignment-readout">
               <span id="alignment-instruction">Bring the Mariner's brightest star to north.</span>
@@ -190,9 +206,9 @@
                 <span class="storm-alignment-offset" id="storm-alignment-offset" hidden></span>
               </strong>
             </div>
-            <p class="alignment-status" id="alignment-status" role="status" aria-live="polite">0 of 4 constellations aligned.</p>
+            <p class="alignment-status" id="alignment-status" role="status" aria-live="polite">0 of 5 constellations aligned.</p>
             <p class="wheel-hint">Drag, use ← →, or set a precise angle. Match the bright star with N.</p>
-            <p class="reward-hint">Final Gate: ±1° in a Level 4 storm · storm combos reopen routes · storm +5/+8/+12/+15s · combo +5s/step</p>
+            <p class="reward-hint">Polaris Crown: ±1° in a Level 5 storm · storm combos reopen routes · storm +5/+8/+12/+15/+18s · combo +5s/step</p>
           </section>
 
           <section class="instrument-card progress-card" aria-labelledby="progress-title">
@@ -204,7 +220,7 @@
             </div>
             <div class="progress-row level-row">
               <span>Alignment level</span>
-              <strong><span id="level-value">1</span><span class="muted"> / 4</span></strong>
+              <strong><span id="level-value">1</span><span class="muted"> / 5</span></strong>
             </div>
             <div class="progress-row target-score-row">
               <span>Level score target</span>
