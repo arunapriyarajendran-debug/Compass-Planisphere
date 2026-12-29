@@ -87,8 +87,16 @@ function stopCountdown() {
   }
 }
 
+function countdownExpired() {
+  if (!gameOver && timerDeadline > 0 && timerDeadline <= performance.now()) {
+    finishGame(false, "timer");
+    return true;
+  }
+  return gameOver;
+}
+
 function updateCountdown() {
-  const remainingMilliseconds = Math.max(0, timerDeadline - Date.now());
+  const remainingMilliseconds = Math.max(0, timerDeadline - performance.now());
   const nextTimeRemaining = Math.ceil(remainingMilliseconds / 1000);
   if (nextTimeRemaining !== timeRemaining) {
     timeRemaining = nextTimeRemaining;
@@ -100,7 +108,7 @@ function updateCountdown() {
 function startCountdown() {
   stopCountdown();
   timeRemaining = STARTING_SECONDS;
-  timerDeadline = Date.now() + STARTING_SECONDS * 1000;
+  timerDeadline = performance.now() + STARTING_SECONDS * 1000;
   renderCountdown();
   timerInterval = window.setInterval(updateCountdown, 250);
 }
@@ -108,7 +116,7 @@ function startCountdown() {
 function extendCountdown(seconds) {
   if (seconds <= 0 || gameOver || timerInterval === null) return;
   timerDeadline += seconds * 1000;
-  timeRemaining = Math.ceil(Math.max(0, timerDeadline - Date.now()) / 1000);
+  timeRemaining = Math.ceil(Math.max(0, timerDeadline - performance.now()) / 1000);
   renderCountdown();
 }
 
@@ -202,7 +210,7 @@ function updatePatternStatus(announceSelection = false) {
 }
 
 function setWheelRotation(angle) {
-  if (gameOver) return;
+  if (countdownExpired()) return;
   wheelRotation = normalizeAngle(angle);
   const displayedAngle = Math.round(wheelRotation) % 360;
   starWheelElement.querySelector(".star-wheel-map").style.transform = `rotate(${wheelRotation}deg)`;
@@ -389,7 +397,7 @@ function finishGame(won, reason = "steps") {
 }
 
 function move(direction) {
-  if (gameOver || !DIRECTIONS[direction]) return;
+  if (!DIRECTIONS[direction] || countdownExpired()) return;
   const vector = DIRECTIONS[direction];
   const next = { x: player.x + vector.x, y: player.y + vector.y };
   if (next.x < 0 || next.x >= GRID_SIZE || next.y < 0 || next.y >= GRID_SIZE) {
@@ -438,6 +446,7 @@ function startExpedition() {
   comboStreak = 0;
   scoreElement.textContent = String(score);
   comboElement.textContent = "0x";
+  startCountdown();
   starWheelElement.querySelectorAll(".constellation > g.is-open").forEach((pattern) => {
     pattern.classList.remove("is-open");
   });
@@ -445,7 +454,6 @@ function startExpedition() {
   updatePatternStatus(true);
   messageElement.textContent = "The tide is calm. Your compass is ready.";
   updateInterface();
-  startCountdown();
 }
 
 movementButtons.forEach((button) => {
