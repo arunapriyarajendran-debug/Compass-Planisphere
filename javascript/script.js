@@ -88,6 +88,9 @@ const stoneTrackElement = document.querySelector("#stone-track");
 const stepsElement = document.querySelector("#steps-left");
 const coordinateElement = document.querySelector("#coordinate");
 const resetButton = document.querySelector("#reset-button");
+const victoryScreenElement = document.querySelector("#victory-screen");
+const finalScoreElement = document.querySelector("#final-score");
+const victoryRestartButton = document.querySelector("#victory-restart");
 const timerElement = document.querySelector("#timer-remaining");
 const stormStatusElement = document.querySelector("#storm-event-status");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
@@ -685,6 +688,11 @@ function finishGame(won, reason = "steps") {
     messageElement.textContent = "Your trail has run cold. Start a new expedition and follow the needle again.";
   }
   updateInterface();
+  if (won) {
+    finalScoreElement.textContent = String(score);
+    victoryScreenElement.hidden = false;
+    victoryRestartButton.focus();
+  }
 }
 
 function move(direction) {
@@ -731,6 +739,7 @@ function moveToCell(x, y) {
 }
 
 function startExpedition() {
+  victoryScreenElement.hidden = true;
   player = { ...START };
   stones = createStones();
   stepsLeft = STARTING_STEPS;
@@ -766,4 +775,14 @@ document.addEventListener("keydown", (event) => {
 });
 
 resetButton.addEventListener("click", startExpedition);
+victoryRestartButton.addEventListener("click", () => {
+  startExpedition();
+  resetButton.focus();
+});
+victoryScreenElement.addEventListener("keydown", (event) => {
+  if (event.key === "Tab") {
+    event.preventDefault();
+    victoryRestartButton.focus();
+  }
+});
 startExpedition();
