@@ -240,10 +240,10 @@ function patternTargetRotation() {
   const x = Number(targetStar.getAttribute("cx")) - 50;
   const northOffset = 50 - Number(targetStar.getAttribute("cy"));
   const starBearing = normalizeAngle(Math.atan2(x, northOffset) * (180 / Math.PI));
-  return normalizeAngle(-starBearing);
+  return normalizeAngle(-starBearing + stormOffset);
 }
 
-function updatePatternStatus(announceSelection = false) {
+function updatePatternStatus(announceSelection = false, allowMatch = true) {
   const targetRotation = patternTargetRotation();
   const alignmentTolerance = LEVEL_TOLERANCES[currentLevel - 1];
   const currentScoreTarget = LEVEL_SCORE_TARGETS[currentLevel - 1];
@@ -251,7 +251,7 @@ function updatePatternStatus(announceSelection = false) {
   const patternName = activeButton.querySelector(".pattern-name").textContent;
   const isMatched = matchedPatterns.has(activePattern);
   const angleDifference = (wheelRotation - targetRotation + 540) % 360 - 180;
-  const newlyMatched = !gameOver && !isMatched && Math.abs(angleDifference) <= alignmentTolerance;
+  const newlyMatched = allowMatch && !gameOver && !isMatched && Math.abs(angleDifference) <= alignmentTolerance;
   let matchMessage = "";
 
   if (newlyMatched) {
@@ -290,6 +290,7 @@ function updatePatternStatus(announceSelection = false) {
   }
 
   const allMatched = matchedPatterns.size === patternButtons.length;
+  const showStormShift = stormPhase === "active" && stormOffset !== 0 && !allMatched;
   const nextTargetRotation = allMatched ? 0 : patternTargetRotation();
   const nextTargetAngle = Math.round(nextTargetRotation) % 360;
   const nextAlignmentTolerance = LEVEL_TOLERANCES[currentLevel - 1];
@@ -299,11 +300,18 @@ function updatePatternStatus(announceSelection = false) {
   const scoreProgress = Math.min(100, Math.round(score / nextScoreTarget * 100));
 
   starWheelElement.dataset.targetPattern = activePattern;
+  starWheelElement.classList.toggle("is-storm-challenge", showStormShift);
   alignmentInstructionElement.textContent = allMatched
     ? "All three constellations aligned. Chart complete!"
-    : `Bring the ${nextPatternName}'s brightest star to N.`;
+    : showStormShift
+      ? `Storm shift: bring the ${nextPatternName}'s brightest star to N.`
+      : `Bring the ${nextPatternName}'s brightest star to N.`;
   alignmentAngleElement.textContent = allMatched ? "—" : `${String(nextTargetAngle).padStart(3, "0")}°`;
   alignmentToleranceElement.textContent = allMatched ? "—" : `±${nextAlignmentTolerance}°`;
+  stormAlignmentOffsetElement.hidden = !showStormShift;
+  stormAlignmentOffsetElement.textContent = showStormShift
+    ? `STORM SHIFT ${stormOffset > 0 ? "+" : ""}${stormOffset}°`
+    : "";
   levelElement.textContent = String(currentLevel);
   targetScoreElement.textContent = String(nextScoreTarget);
   scoreProgressElement.style.width = `${scoreProgress}%`;
@@ -323,6 +331,7 @@ function updatePatternStatus(announceSelection = false) {
   wheelTurnButtons.forEach((button) => {
     button.disabled = gameOver;
   });
+  wheelAngleInput.disabled = gameOver;
   starWheelElement.setAttribute("aria-disabled", String(gameOver));
 
   if (matchMessage) {
@@ -342,6 +351,7 @@ function setWheelRotation(angle) {
   starWheelElement.setAttribute("aria-valuenow", String(displayedAngle));
   starWheelElement.setAttribute("aria-valuetext", `${displayedAngle} degrees clockwise`);
   wheelRotationElement.textContent = `${String(displayedAngle).padStart(3, "0")}°`;
+  wheelAngleInput.value = String(displayedAngle);
   updatePatternStatus();
 }
 
@@ -362,6 +372,11 @@ wheelTurnButtons.forEach((button) => {
   button.addEventListener("click", () => {
     setWheelRotation(wheelRotation + Number(button.dataset.wheelTurn));
   });
+});
+
+wheelAngleInput.addEventListener("change", () => {
+  if (!wheelAngleInput.reportValidity()) return;
+  setWheelRotation(wheelAngleInput.valueAsNumber);
 });
 
 patternButtons.forEach((button) => {
@@ -650,7 +665,7 @@ movementButtons.forEach((button) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.target instanceof HTMLElement && event.target.closest("button, [role='slider']")) return;
+  if (event.target instanceof HTMLElement && event.target.closest("button, input, select, textarea, [role='slider']")) return;
   const direction = KEY_DIRECTIONS[event.key];
   if (!direction) return;
   event.preventDefault();
