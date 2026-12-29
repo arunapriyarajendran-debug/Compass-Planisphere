@@ -483,9 +483,16 @@ wheelAngleInput.addEventListener("input", () => {
   setWheelRotation(wheelAngleInput.valueAsNumber, false);
 });
 
-wheelAngleInput.addEventListener("change", () => {
+wheelAngleInput.addEventListener("blur", () => {
   if (!wheelAngleInput.reportValidity()) return;
   setWheelRotation(wheelAngleInput.valueAsNumber);
+});
+
+wheelAngleInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    wheelAngleInput.blur();
+  }
 });
 
 patternButtons.forEach((button) => {
