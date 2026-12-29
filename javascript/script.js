@@ -30,17 +30,90 @@ const messageElement = document.querySelector("#game-message");
 const needleElement = document.querySelector("#compass-needle");
 const compassElement = document.querySelector("#compass");
 const directionElement = document.querySelector("#compass-title");
+const azimuthElement = document.querySelector("#azimuth-value");
+const starWheelElement = document.querySelector("#star-wheel");
+const wheelRotationElement = document.querySelector("#wheel-rotation");
 const stoneCountElement = document.querySelector("#stone-count");
 const stoneTrackElement = document.querySelector("#stone-track");
 const stepsElement = document.querySelector("#steps-left");
 const coordinateElement = document.querySelector("#coordinate");
 const resetButton = document.querySelector("#reset-button");
 const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
+const wheelTurnButtons = Array.from(document.querySelectorAll("[data-wheel-turn]"));
 
 let player = { ...START };
 let stones = [];
 let stepsLeft = STARTING_STEPS;
 let gameOver = false;
+let wheelRotation = 0;
+let dragAngle = null;
+
+function normalizeAngle(angle) {
+  return (angle % 360 + 360) % 360;
+}
+
+function setWheelRotation(angle) {
+  wheelRotation = normalizeAngle(angle);
+  const displayedAngle = Math.round(wheelRotation) % 360;
+  starWheelElement.querySelector(".star-wheel-map").style.transform = `rotate(${wheelRotation}deg)`;
+  starWheelElement.setAttribute("aria-valuenow", String(displayedAngle));
+  starWheelElement.setAttribute("aria-valuetext", `${displayedAngle} degrees clockwise`);
+  wheelRotationElement.textContent = `${String(displayedAngle).padStart(3, "0")}°`;
+}
+
+function getPointerAngle(event) {
+  const bounds = starWheelElement.getBoundingClientRect();
+  return Math.atan2(
+    event.clientY - bounds.top - bounds.height / 2,
+    event.clientX - bounds.left - bounds.width / 2
+  ) * (180 / Math.PI);
+}
+
+function endWheelDrag() {
+  dragAngle = null;
+  starWheelElement.classList.remove("is-dragging");
+}
+
+wheelTurnButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    setWheelRotation(wheelRotation + Number(button.dataset.wheelTurn));
+  });
+});
+
+starWheelElement.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  starWheelElement.setPointerCapture(event.pointerId);
+  starWheelElement.classList.add("is-dragging");
+  dragAngle = getPointerAngle(event);
+});
+
+starWheelElement.addEventListener("pointermove", (event) => {
+  if (dragAngle === null || !starWheelElement.hasPointerCapture(event.pointerId)) return;
+  const nextAngle = getPointerAngle(event);
+  const difference = (nextAngle - dragAngle + 540) % 360 - 180;
+  setWheelRotation(wheelRotation + difference);
+  dragAngle = nextAngle;
+});
+
+starWheelElement.addEventListener("pointerup", endWheelDrag);
+starWheelElement.addEventListener("pointercancel", endWheelDrag);
+starWheelElement.addEventListener("lostpointercapture", endWheelDrag);
+starWheelElement.addEventListener("keydown", (event) => {
+  const step = event.shiftKey ? 15 : 1;
+  if (event.key === "ArrowLeft") {
+    setWheelRotation(wheelRotation - step);
+  } else if (event.key === "ArrowRight") {
+    setWheelRotation(wheelRotation + step);
+  } else if (event.key === "Home") {
+    setWheelRotation(0);
+  } else if (event.key === "End") {
+    setWheelRotation(359);
+  } else {
+    return;
+  }
+  event.preventDefault();
+});
 
 function randomCell() {
   return {
@@ -108,16 +181,19 @@ function updateCompass() {
   if (!target) {
     directionElement.textContent = "All stones found";
     compassElement.setAttribute("aria-label", "Compass: all starstones found");
+    azimuthElement.textContent = "—";
     needleElement.style.opacity = "0";
     return;
   }
 
   const dx = target.stone.x - player.x;
   const dy = target.stone.y - player.y;
-  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+  const angle = normalizeAngle(Math.atan2(dx, -dy) * (180 / Math.PI));
   const heading = directionName(dx, dy);
+  const azimuth = Math.round(angle) % 360;
   needleElement.style.opacity = "1";
   needleElement.style.transform = `rotate(${angle}deg)`;
+  azimuthElement.textContent = `${String(azimuth).padStart(3, "0")}°`;
   directionElement.textContent = heading;
   compassElement.setAttribute("aria-label", `Compass points ${heading.toLowerCase()} toward the nearest starstone`);
 }
@@ -192,6 +268,7 @@ function startExpedition() {
   stones = createStones();
   stepsLeft = STARTING_STEPS;
   gameOver = false;
+  setWheelRotation(0);
   messageElement.textContent = "The tide is calm. Your compass is ready.";
   updateInterface();
 }
@@ -201,7 +278,7 @@ movementButtons.forEach((button) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.target instanceof HTMLElement && event.target.closest("button")) return;
+  if (event.target instanceof HTMLElement && event.target.closest("button, [role='slider']")) return;
   const direction = KEY_DIRECTIONS[event.key];
   if (!direction) return;
   event.preventDefault();

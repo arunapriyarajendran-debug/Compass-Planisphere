@@ -43,7 +43,7 @@
             <span><i class="legend-dot stone-dot"></i>Starstone</span>
             <span><i class="legend-dot water-dot"></i>Open water</span>
           </div>
-          <p class="game-message" id="game-message" role="status" aria-live="polite">The wind is quiet. Your compass is ready.</p>
+          <p class="game-message" id="game-message" role="status" aria-live="polite">The tide is calm. Your compass is ready.</p>
         </section>
 
         <aside class="side-panel" aria-label="Expedition instruments">
@@ -58,7 +58,52 @@
               <span class="compass-center"></span>
             </div>
             <h2 id="compass-title" class="direction-readout">Finding north</h2>
+            <p class="azimuth-readout"><span>AZIMUTH</span><strong id="azimuth-value">000°</strong></p>
             <p class="instrument-hint">The needle always points to your nearest starstone.</p>
+          </section>
+
+          <section class="instrument-card star-wheel-card" aria-labelledby="star-wheel-title">
+            <div class="star-wheel-heading">
+              <div>
+                <p class="eyebrow">CELESTIAL NAVIGATION</p>
+                <h2 id="star-wheel-title">Rotate the sky</h2>
+              </div>
+              <span class="wheel-caption">STAR WHEEL</span>
+            </div>
+            <div
+              class="star-wheel"
+              id="star-wheel"
+              role="slider"
+              tabindex="0"
+              aria-label="Star wheel rotation"
+              aria-valuemin="0"
+              aria-valuemax="359"
+              aria-valuestep="1"
+              aria-valuenow="0"
+              aria-valuetext="0 degrees clockwise"
+            >
+              <div class="star-wheel-map" aria-hidden="true">
+                <svg class="constellation" viewBox="0 0 100 100">
+                  <path d="M18 29 39 43 57 24 75 40 62 65 37 72 24 55 62 65 78 76" />
+                  <circle cx="18" cy="29" r="2.2" />
+                  <circle cx="39" cy="43" r="1.7" />
+                  <circle cx="57" cy="24" r="2.6" />
+                  <circle cx="75" cy="40" r="1.8" />
+                  <circle cx="62" cy="65" r="2.1" />
+                  <circle cx="37" cy="72" r="1.5" />
+                  <circle cx="24" cy="55" r="1.7" />
+                  <circle cx="78" cy="76" r="1.6" />
+                </svg>
+                <span class="wheel-pole"></span>
+              </div>
+              <span class="wheel-north" aria-hidden="true">N</span>
+            </div>
+            <div class="star-wheel-controls" aria-label="Star wheel rotation controls">
+              <button type="button" data-wheel-turn="-15" aria-label="Rotate star wheel counterclockwise 15 degrees">−15°</button>
+              <output id="wheel-rotation">000°</output>
+              <button type="button" data-wheel-turn="15" aria-label="Rotate star wheel clockwise 15 degrees">+15°</button>
+            </div>
+            <p class="wheel-hint">Drag the chart or use ← → to turn the sky.</p>
           </section>
 
           <section class="instrument-card progress-card" aria-labelledby="progress-title">
