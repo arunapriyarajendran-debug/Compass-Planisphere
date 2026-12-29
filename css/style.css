@@ -990,6 +990,30 @@ h1 span {
   margin-bottom: 14px;
 }
 
+.timer-row {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.timer-value {
+  color: var(--gold) !important;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(241, 202, 131, 0.2);
+}
+
+.timer-value.is-low {
+  color: #ff9e87 !important;
+  text-shadow: 0 0 12px rgba(255, 110, 100, 0.48);
+  animation: timer-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes timer-pulse {
+  to {
+    opacity: 0.65;
+  }
+}
+
 .progress-row {
   color: var(--muted);
   font-size: 11px;

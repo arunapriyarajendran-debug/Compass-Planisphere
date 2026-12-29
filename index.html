@@ -155,12 +155,16 @@
             </div>
             <p class="alignment-status" id="alignment-status" role="status" aria-live="polite">0 of 3 constellations aligned.</p>
             <p class="wheel-hint">Drag or use ← →. Match the bright star with N.</p>
-            <p class="reward-hint">+100 per match · up to +50 for precision · combo +25 per match after the first</p>
+            <p class="reward-hint">+100 per match · up to +50 precision · combo +25 pts · +5s at 2x / +10s at 3x</p>
           </section>
 
           <section class="instrument-card progress-card" aria-labelledby="progress-title">
             <p class="eyebrow">EXPEDITION LOG</p>
             <h2 id="progress-title" class="visually-hidden">Expedition progress</h2>
+            <div class="progress-row timer-row">
+              <span>Time remaining</span>
+              <strong class="timer-value" id="timer-remaining">02:00</strong>
+            </div>
             <div class="progress-row level-row">
               <span>Alignment level</span>
               <strong><span id="level-value">1</span><span class="muted"> / 3</span></strong>
