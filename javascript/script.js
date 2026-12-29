@@ -232,6 +232,18 @@ function startDeclinationStorm(now) {
   messageElement.textContent = `Level ${stormDifficultyLevel} storm closes ${blockedRouteKeys.size} sea lanes for ${difficulty.durationSeconds}s.`;
 }
 
+function reopenStormRoutesForCombo(combo) {
+  if (stormPhase !== "active" || combo <= 0 || blockedRouteKeys.size === 0) return 0;
+
+  const routesReopened = Math.min(combo, blockedRouteKeys.size);
+  Array.from(blockedRouteKeys).slice(0, routesReopened).forEach((routeKey) => {
+    blockedRouteKeys.delete(routeKey);
+  });
+  renderMap();
+  renderStormStatus(performance.now());
+  return routesReopened;
+}
+
 function updateStormWatch(now) {
   if (gameOver || stormPhase === "paused") return;
 
@@ -292,6 +304,7 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
     matchedPatterns.add(activePattern);
     starWheelElement.querySelector(`.pattern-${activePattern}`).classList.add("is-open");
     comboStreak += 1;
+    const stormRoutesReopened = reopenStormRoutesForCombo(comboStreak);
     const comboTimeBonus = Math.max(0, comboStreak - 1) * 5;
     const stormTimeBonus = stormPhase === "active"
       ? stormDifficultyForLevel(stormDifficultyLevel).matchTimeBonus
@@ -322,9 +335,12 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
     const timeBonusParts = [];
     if (stormTimeBonus) timeBonusParts.push(`${stormTimeBonus}s storm bonus`);
     if (comboTimeBonus) timeBonusParts.push(`${comboTimeBonus}s combo bonus`);
-    const timeMessage = timeBonusParts.length
-      ? ` ${timeBonusParts.join(" + ")} added to the clock.`
-      : "";
+    const bonusMessages = [];
+    if (timeBonusParts.length) bonusMessages.push(`${timeBonusParts.join(" + ")} added to the clock`);
+    if (stormRoutesReopened) {
+      bonusMessages.push(`${stormRoutesReopened} storm route${stormRoutesReopened === 1 ? "" : "s"} reopened`);
+    }
+    const timeMessage = bonusMessages.length ? ` ${bonusMessages.join(". ")}.` : "";
     matchMessage = matchedPatterns.size === patternButtons.length
       ? `${patternName} portal activated! ${rewardText}.${timeMessage} Level ${currentLevel} complete at ${currentScoreTarget} pts. Final score: ${score}.`
       : targetReached
