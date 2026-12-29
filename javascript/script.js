@@ -478,8 +478,8 @@ wheelTurnButtons.forEach((button) => {
   });
 });
 
-wheelAngleInput.addEventListener("change", () => {
-  if (!wheelAngleInput.reportValidity()) return;
+wheelAngleInput.addEventListener("input", () => {
+  if (!wheelAngleInput.value || !wheelAngleInput.checkValidity()) return;
   setWheelRotation(wheelAngleInput.valueAsNumber);
 });
 
