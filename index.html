@@ -128,6 +128,20 @@
                     <circle cx="89" cy="65" r="2" />
                     <text x="84" y="86">W</text>
                   </g>
+                  <g class="pattern-abyssal">
+                    <path d="M50 12 65 25 62 51 50 65 38 51 35 25 50 12 M35 25 50 32 65 25 M38 51 50 44 62 51" />
+                    <circle cx="35" cy="25" r="1.8" />
+                    <circle cx="65" cy="25" r="1.8" />
+                    <circle cx="38" cy="51" r="2" />
+                    <circle cx="62" cy="51" r="2" />
+                    <circle class="sky-portal portal-outer" cx="50" cy="12" r="8" />
+                    <circle class="sky-portal portal-inner" cx="50" cy="12" r="5.2" />
+                    <circle class="target-star" cx="50" cy="12" r="2.7" />
+                    <circle cx="50" cy="32" r="2" />
+                    <circle cx="50" cy="44" r="2" />
+                    <circle cx="50" cy="65" r="2" />
+                    <text x="48" y="8">G</text>
+                  </g>
                 </svg>
                 <span class="wheel-pole"></span>
               </div>
@@ -163,6 +177,9 @@
               <button type="button" class="constellation-target" data-pattern="wave" aria-pressed="false">
                 <i class="constellation-key key-wave"></i><span class="pattern-name">Wave</span><span class="pattern-complete" aria-hidden="true">✓</span>
               </button>
+              <button type="button" class="constellation-target" data-pattern="abyssal" aria-pressed="false">
+                <i class="constellation-key key-abyssal"></i><span class="pattern-name">Abyssal Gate</span><span class="pattern-complete" aria-hidden="true">✓</span>
+              </button>
             </div>
             <div class="alignment-readout">
               <span id="alignment-instruction">Bring the Mariner's brightest star to north.</span>
@@ -173,9 +190,9 @@
                 <span class="storm-alignment-offset" id="storm-alignment-offset" hidden></span>
               </strong>
             </div>
-            <p class="alignment-status" id="alignment-status" role="status" aria-live="polite">0 of 3 constellations aligned.</p>
+            <p class="alignment-status" id="alignment-status" role="status" aria-live="polite">0 of 4 constellations aligned.</p>
             <p class="wheel-hint">Drag, use ← →, or set a precise angle. Match the bright star with N.</p>
-            <p class="reward-hint">+100 per match · up to +50 precision · storm combos reopen routes · storm +5/+8/+12s · combo +5/+10s</p>
+            <p class="reward-hint">Final Gate: ±1° in a Level 4 storm · storm combos reopen routes · storm +5/+8/+12/+15s · combo +5s/step</p>
           </section>
 
           <section class="instrument-card progress-card" aria-labelledby="progress-title">
@@ -187,7 +204,7 @@
             </div>
             <div class="progress-row level-row">
               <span>Alignment level</span>
-              <strong><span id="level-value">1</span><span class="muted"> / 3</span></strong>
+              <strong><span id="level-value">1</span><span class="muted"> / 4</span></strong>
             </div>
             <div class="progress-row target-score-row">
               <span>Level score target</span>
