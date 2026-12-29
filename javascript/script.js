@@ -265,7 +265,7 @@ function updateStormWatch(now) {
     nextStormAt = now + stormDifficultyForLevel(currentLevel).intervalSeconds * 1000;
     renderMap();
     updatePatternStatus(false, false);
-    if (challengeShifted) {
+    if (challengeShifted && matchedPatterns.size < patternButtons.length) {
       alignmentStatusElement.textContent = "The magnetic front has passed. Constellation bearings are steady again.";
     }
     messageElement.textContent = "The magnetic front has passed. All sea lanes are open again.";
