@@ -99,9 +99,15 @@
               <span class="wheel-north" aria-hidden="true">N</span>
             </div>
             <div class="star-wheel-controls" aria-label="Star wheel rotation controls">
-              <button type="button" data-wheel-turn="-15" aria-label="Rotate star wheel counterclockwise 15 degrees">−15°</button>
+              <button type="button" data-wheel-turn="-15" aria-label="Rotate star wheel anticlockwise 15 degrees">
+                <span class="wheel-turn-label"><span class="wheel-turn-icon" aria-hidden="true">↶</span> Anticlockwise</span>
+                <span class="wheel-turn-step">−15°</span>
+              </button>
               <output id="wheel-rotation">000°</output>
-              <button type="button" data-wheel-turn="15" aria-label="Rotate star wheel clockwise 15 degrees">+15°</button>
+              <button type="button" data-wheel-turn="15" aria-label="Rotate star wheel clockwise 15 degrees">
+                <span class="wheel-turn-label">Clockwise <span class="wheel-turn-icon" aria-hidden="true">↷</span></span>
+                <span class="wheel-turn-step">+15°</span>
+              </button>
             </div>
             <p class="wheel-hint">Drag the chart or use ← → to turn the sky.</p>
           </section>

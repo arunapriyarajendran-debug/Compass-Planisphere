@@ -689,20 +689,41 @@ h1 span {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 13px;
+  gap: 7px;
 }
 
 .star-wheel-controls button {
-  min-width: 55px;
-  padding: 6px 8px;
+  display: grid;
+  min-width: 92px;
+  gap: 3px;
+  padding: 7px 8px;
   border: 1px solid rgba(131, 223, 208, 0.2);
   border-radius: 6px;
   background: rgba(18, 57, 67, 0.72);
   color: var(--green);
   cursor: pointer;
   font-family: Consolas, monospace;
-  font-size: 10px;
+  font-size: 8px;
   transition: border-color 140ms ease, background 140ms ease;
+}
+
+.wheel-turn-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wheel-turn-icon {
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.wheel-turn-step {
+  color: var(--green);
+  font-size: 9px;
 }
 
 .star-wheel-controls button:hover,
@@ -713,7 +734,7 @@ h1 span {
 }
 
 .star-wheel-controls output {
-  min-width: 43px;
+  min-width: 40px;
   color: var(--gold);
   font-family: Consolas, monospace;
   font-size: 12px;
