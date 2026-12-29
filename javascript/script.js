@@ -315,8 +315,13 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
   const activeButton = patternButtons.find((button) => button.dataset.pattern === activePattern);
   const patternName = activeButton.querySelector(".pattern-name").textContent;
   const isMatched = matchedPatterns.has(activePattern);
+  const isFinalPortal = activePattern === FINAL_PORTAL_PATTERN;
+  const portalStormReady = !isFinalPortal || (
+    stormPhase === "active" && stormDifficultyLevel === FINAL_LEVEL
+  );
   const angleDifference = (wheelRotation - targetRotation + 540) % 360 - 180;
-  const newlyMatched = allowMatch && !gameOver && !isMatched && Math.abs(angleDifference) <= alignmentTolerance;
+  const isAligned = Math.abs(angleDifference) <= alignmentTolerance;
+  const newlyMatched = allowMatch && !gameOver && !isMatched && portalStormReady && isAligned;
   let matchMessage = "";
 
   if (newlyMatched) {
@@ -368,7 +373,9 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
   }
 
   const allMatched = matchedPatterns.size === patternButtons.length;
+  const finalPortalAwaitingStorm = isFinalPortal && !portalStormReady;
   const showStormShift = stormPhase === "active" && stormOffset !== 0 && !allMatched;
+  const finalPortalReady = isFinalPortal && portalStormReady;
   const nextTargetRotation = allMatched ? 0 : patternTargetRotation();
   const nextTargetAngle = Math.round(nextTargetRotation) % 360;
   const nextAlignmentTolerance = LEVEL_TOLERANCES[currentLevel - 1];
@@ -379,8 +386,12 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
 
   starWheelElement.dataset.targetPattern = activePattern;
   starWheelElement.classList.toggle("is-storm-challenge", showStormShift);
+  starWheelElement.classList.toggle("is-final-portal-challenge", isFinalPortal);
+  starWheelElement.classList.toggle("is-final-portal-ready", finalPortalReady);
   alignmentInstructionElement.textContent = allMatched
-    ? "All three constellations aligned. Chart complete!"
+    ? "The Abyssal Gate is open. The sky portal challenge is complete!"
+    : finalPortalAwaitingStorm
+      ? "The Abyssal Gate opens only during a Level 4 storm."
     : showStormShift
       ? `Storm shift: bring the ${nextPatternName}'s brightest star to N.`
       : `Bring the ${nextPatternName}'s brightest star to N.`;
@@ -414,6 +425,10 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
 
   if (matchMessage) {
     alignmentStatusElement.textContent = matchMessage;
+  } else if (finalPortalAwaitingStorm) {
+    alignmentStatusElement.textContent = isAligned
+      ? "Abyssal Gate aligned. Wait for a Level 4 storm to open the sky portal."
+      : `Final portal challenge: align within ±${nextAlignmentTolerance}° during a Level 4 storm.`;
   } else if (announceSelection) {
     alignmentStatusElement.textContent = matchedPatterns.has(activePattern)
       ? `${nextPatternName} is already aligned. ${matchedPatterns.size} of ${patternButtons.length} constellations matched.`
