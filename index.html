@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b19">
+    <meta name="description" content="Explore the Plainsphere, follow your compass, and recover its lost starstones.">
+    <title>Compass Plainsphere</title>
+    <link rel="icon" href="assets/compass.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="javascript/script.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Compass Plainsphere home">
+          <img src="assets/compass.svg" alt="" width="40" height="40">
+          <span>FIELD NOTES <strong>· PLAINESPHERE</strong></span>
+        </a>
+        <button class="reset-button" id="reset-button" type="button">↻ <span>New expedition</span></button>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">A LITTLE GAME OF DIRECTION</p>
+        <h1 id="page-title">The Plainsphere <span>is calling.</span></h1>
+        <p class="intro-copy">Follow the needle across the open plain. Find all three starstones before your trail runs cold.</p>
+      </section>
+
+      <section class="game-layout" aria-label="Plainsphere expedition">
+        <section class="map-panel" aria-labelledby="map-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">YOUR PATCH OF THE WORLD</p>
+              <h2 id="map-title">The open plain</h2>
+            </div>
+            <span class="map-coordinate" id="coordinate">04 · 04</span>
+          </div>
+          <div class="map-frame">
+            <div class="map-grid" id="map-grid" role="grid" aria-label="Plainsphere map"></div>
+          </div>
+          <div class="map-legend" aria-label="Map key">
+            <span><i class="legend-dot player-dot"></i>You</span>
+            <span><i class="legend-dot stone-dot"></i>Starstone</span>
+            <span><i class="legend-dot grass-dot"></i>Open plain</span>
+          </div>
+          <p class="game-message" id="game-message" role="status" aria-live="polite">The wind is quiet. Your compass is ready.</p>
+        </section>
+
+        <aside class="side-panel" aria-label="Expedition instruments">
+          <section class="instrument-card compass-card" aria-labelledby="compass-title">
+            <p class="eyebrow">FOLLOW THE NEEDLE</p>
+            <div class="compass" role="img" id="compass" aria-label="Compass points toward the nearest starstone">
+              <span class="compass-label north">N</span>
+              <span class="compass-label east">E</span>
+              <span class="compass-label south">S</span>
+              <span class="compass-label west">W</span>
+              <span class="compass-needle" id="compass-needle"><i></i></span>
+              <span class="compass-center"></span>
+            </div>
+            <h2 id="compass-title" class="direction-readout">Finding north</h2>
+            <p class="instrument-hint">The needle always points to your nearest starstone.</p>
+          </section>
+
+          <section class="instrument-card progress-card" aria-labelledby="progress-title">
+            <p class="eyebrow">EXPEDITION LOG</p>
+            <h2 id="progress-title" class="visually-hidden">Expedition progress</h2>
+            <div class="progress-row">
+              <span>Starstones</span>
+              <strong><span id="stone-count">0</span><span class="muted"> / 3</span></strong>
+            </div>
+            <div class="stone-track" id="stone-track" aria-label="0 of 3 starstones recovered">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="progress-row trail-row">
+              <span>Steps left</span>
+              <strong id="steps-left">45</strong>
+            </div>
+          </section>
+
+          <section class="controls-card" aria-labelledby="controls-title">
+            <div class="controls-heading">
+              <div>
+                <p class="eyebrow">CHOOSE YOUR HEADING</p>
+                <h2 id="controls-title">Move across the plain</h2>
+              </div>
+            </div>
+            <div class="direction-controls" aria-label="Movement controls">
+              <span></span>
+              <button type="button" data-direction="north" aria-label="Move north">↑</button>
+              <span></span>
+              <button type="button" data-direction="west" aria-label="Move west">←</button>
+              <button type="button" data-direction="south" aria-label="Move south">↓</button>
+              <button type="button" data-direction="east" aria-label="Move east">→</button>
+            </div>
+            <p class="keyboard-hint">Or use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys</p>
+          </section>
+        </aside>
+      </section>
+      <footer class="footer-note">A quiet place to wander. No map app required.</footer>
+    </main>
+  </body>
+</html>

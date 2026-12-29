@@ -1,0 +1,212 @@
+"use strict";
+
+const GRID_SIZE = 7;
+const TOTAL_STONES = 3;
+const STARTING_STEPS = 45;
+const START = { x: 3, y: 3 };
+const DIRECTIONS = {
+  north: { x: 0, y: -1 },
+  east: { x: 1, y: 0 },
+  south: { x: 0, y: 1 },
+  west: { x: -1, y: 0 }
+};
+const KEY_DIRECTIONS = {
+  ArrowUp: "north",
+  w: "north",
+  W: "north",
+  ArrowRight: "east",
+  d: "east",
+  D: "east",
+  ArrowDown: "south",
+  s: "south",
+  S: "south",
+  ArrowLeft: "west",
+  a: "west",
+  A: "west"
+};
+
+const gridElement = document.querySelector("#map-grid");
+const messageElement = document.querySelector("#game-message");
+const needleElement = document.querySelector("#compass-needle");
+const compassElement = document.querySelector("#compass");
+const directionElement = document.querySelector("#compass-title");
+const stoneCountElement = document.querySelector("#stone-count");
+const stoneTrackElement = document.querySelector("#stone-track");
+const stepsElement = document.querySelector("#steps-left");
+const coordinateElement = document.querySelector("#coordinate");
+const resetButton = document.querySelector("#reset-button");
+const movementButtons = Array.from(document.querySelectorAll("[data-direction]"));
+
+let player = { ...START };
+let stones = [];
+let stepsLeft = STARTING_STEPS;
+let gameOver = false;
+
+function randomCell() {
+  return {
+    x: Math.floor(Math.random() * GRID_SIZE),
+    y: Math.floor(Math.random() * GRID_SIZE)
+  };
+}
+
+function createStones() {
+  const chosen = [];
+  while (chosen.length < TOTAL_STONES) {
+    const cell = randomCell();
+    const isFarEnough = Math.abs(cell.x - START.x) + Math.abs(cell.y - START.y) >= 3;
+    const isUnique = !chosen.some((stone) => stone.x === cell.x && stone.y === cell.y);
+    if (isFarEnough && isUnique) chosen.push(cell);
+  }
+  return chosen;
+}
+
+function nearestStone() {
+  return stones.reduce((nearest, stone) => {
+    const distance = Math.abs(stone.x - player.x) + Math.abs(stone.y - player.y);
+    if (!nearest || distance < nearest.distance) return { stone, distance };
+    return nearest;
+  }, null);
+}
+
+function directionName(dx, dy) {
+  if (dx === 0 && dy === 0) return "Right here";
+  const vertical = dy < 0 ? "North" : dy > 0 ? "South" : "";
+  const horizontal = dx < 0 ? "West" : dx > 0 ? "East" : "";
+  return [vertical, horizontal].filter(Boolean).join(" ") || "Right here";
+}
+
+function renderMap() {
+  const fragment = document.createDocumentFragment();
+  for (let y = 0; y < GRID_SIZE; y += 1) {
+    for (let x = 0; x < GRID_SIZE; x += 1) {
+      const isPlayer = player.x === x && player.y === y;
+      const isStone = stones.some((stone) => stone.x === x && stone.y === y);
+      const terrain = (x * 7 + y * 11 + x * y) % 4;
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = `map-cell terrain-${terrain}`;
+      cell.setAttribute("role", "gridcell");
+      cell.setAttribute("aria-label", `Column ${x + 1}, row ${y + 1}${isPlayer ? ", you are here" : ""}${isStone ? ", starstone" : ""}`);
+      if (isPlayer) cell.classList.add("is-player");
+      if (isStone) cell.classList.add("is-stone");
+      if (isPlayer && isStone) {
+        cell.textContent = "✦";
+      } else if (isPlayer) {
+        cell.textContent = "●";
+      } else if (isStone) {
+        cell.textContent = "✧";
+      }
+      cell.addEventListener("click", () => moveToCell(x, y));
+      fragment.appendChild(cell);
+    }
+  }
+  gridElement.replaceChildren(fragment);
+}
+
+function updateCompass() {
+  const target = nearestStone();
+  if (!target) {
+    directionElement.textContent = "All stones found";
+    compassElement.setAttribute("aria-label", "Compass: all starstones found");
+    needleElement.style.opacity = "0";
+    return;
+  }
+
+  const dx = target.stone.x - player.x;
+  const dy = target.stone.y - player.y;
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+  const heading = directionName(dx, dy);
+  needleElement.style.opacity = "1";
+  needleElement.style.transform = `rotate(${angle}deg)`;
+  directionElement.textContent = heading;
+  compassElement.setAttribute("aria-label", `Compass points ${heading.toLowerCase()} toward the nearest starstone`);
+}
+
+function updateInterface() {
+  const found = TOTAL_STONES - stones.length;
+  stoneCountElement.textContent = String(found);
+  stepsElement.textContent = String(stepsLeft);
+  coordinateElement.textContent = `${String(player.x + 1).padStart(2, "0")} · ${String(player.y + 1).padStart(2, "0")}`;
+  stoneTrackElement.setAttribute("aria-label", `${found} of ${TOTAL_STONES} starstones recovered`);
+  Array.from(stoneTrackElement.children).forEach((segment, index) => {
+    segment.classList.toggle("found", index < found);
+  });
+  movementButtons.forEach((button) => {
+    button.disabled = gameOver;
+  });
+  renderMap();
+  updateCompass();
+}
+
+function finishGame(won) {
+  gameOver = true;
+  if (won) {
+    messageElement.textContent = `Every starstone is home. You found the Plainsphere's quiet heart in ${STARTING_STEPS - stepsLeft} steps.`;
+  } else {
+    messageElement.textContent = "Your trail has run cold. Start a new expedition and follow the needle again.";
+  }
+  updateInterface();
+}
+
+function move(direction) {
+  if (gameOver || !DIRECTIONS[direction]) return;
+  const vector = DIRECTIONS[direction];
+  const next = { x: player.x + vector.x, y: player.y + vector.y };
+  if (next.x < 0 || next.x >= GRID_SIZE || next.y < 0 || next.y >= GRID_SIZE) {
+    messageElement.textContent = "The edge of the plain is near. Choose another direction.";
+    return;
+  }
+
+  player = next;
+  stepsLeft -= 1;
+  const stoneIndex = stones.findIndex((stone) => stone.x === player.x && stone.y === player.y);
+  if (stoneIndex !== -1) {
+    stones.splice(stoneIndex, 1);
+    messageElement.textContent = "A starstone! Its soft light joins your trail.";
+  } else {
+    messageElement.textContent = "The grass bends with the wind. Keep following the needle.";
+  }
+
+  if (stones.length === 0) {
+    finishGame(true);
+  } else if (stepsLeft === 0) {
+    finishGame(false);
+  } else {
+    updateInterface();
+  }
+}
+
+function moveToCell(x, y) {
+  const dx = x - player.x;
+  const dy = y - player.y;
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return;
+  const direction = Object.keys(DIRECTIONS).find((name) => {
+    const vector = DIRECTIONS[name];
+    return vector.x === dx && vector.y === dy;
+  });
+  if (direction) move(direction);
+}
+
+function startExpedition() {
+  player = { ...START };
+  stones = createStones();
+  stepsLeft = STARTING_STEPS;
+  gameOver = false;
+  messageElement.textContent = "The wind is quiet. Your compass is ready.";
+  updateInterface();
+}
+
+movementButtons.forEach((button) => {
+  button.addEventListener("click", () => move(button.dataset.direction));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.target instanceof HTMLElement && event.target.closest("button")) return;
+  const direction = KEY_DIRECTIONS[event.key];
+  if (!direction) return;
+  event.preventDefault();
+  move(direction);
+});
+
+resetButton.addEventListener("click", startExpedition);
+startExpedition();
