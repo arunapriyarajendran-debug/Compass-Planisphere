@@ -479,7 +479,7 @@ function canReachEveryStone(blockedRoutes) {
   return stones.every((stone) => visited.has(cellKey(stone.x, stone.y)));
 }
 
-function createStormBlockedRoutes() {
+function createStormBlockedRoutes(routeCount) {
   const candidates = [];
   for (let y = 0; y < GRID_SIZE; y += 1) {
     for (let x = 0; x < GRID_SIZE; x += 1) {
@@ -496,7 +496,7 @@ function createStormBlockedRoutes() {
 
   const selectedRoutes = new Set();
   for (const key of candidates) {
-    if (selectedRoutes.size >= STORM_BLOCKED_ROUTE_COUNT) break;
+    if (selectedRoutes.size >= routeCount) break;
     selectedRoutes.add(key);
     if (!canReachEveryStone(selectedRoutes)) selectedRoutes.delete(key);
   }
