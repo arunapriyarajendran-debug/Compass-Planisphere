@@ -118,7 +118,11 @@ function updateCountdown() {
     timeRemaining = nextTimeRemaining;
     renderCountdown();
   }
-  if (remainingMilliseconds === 0) finishGame(false, "timer");
+  if (remainingMilliseconds === 0) {
+    finishGame(false, "timer");
+    return;
+  }
+  updateStormWatch(performance.now());
 }
 
 function startCountdown() {
@@ -127,6 +131,79 @@ function startCountdown() {
   timerDeadline = performance.now() + STARTING_SECONDS * 1000;
   renderCountdown();
   timerInterval = window.setInterval(updateCountdown, 250);
+}
+
+function formatStormTime(milliseconds) {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  return `00:${String(seconds).padStart(2, "0")}`;
+}
+
+function renderStormStatus(now) {
+  let statusText;
+  if (stormPhase === "paused") {
+    statusText = "Storm watch paused · routes open";
+  } else if (stormPhase === "active") {
+    statusText = `Storm active · ${blockedRouteKeys.size} routes closed · ${formatStormTime(stormEndsAt - now)}`;
+  } else if (stormPhase === "warning") {
+    statusText = `Storm warning · routes close in ${formatStormTime(nextStormAt - now)}`;
+  } else {
+    statusText = `Calm waters · storm in ${formatStormTime(nextStormAt - now)}`;
+  }
+
+  if (statusText !== lastStormStatusText) {
+    stormStatusElement.querySelector("span").textContent = statusText;
+    lastStormStatusText = statusText;
+  }
+  stormStatusElement.dataset.phase = stormPhase === "paused" ? "calm" : stormPhase;
+  stormStatusElement.classList.toggle("is-warning", stormPhase === "warning");
+  stormStatusElement.classList.toggle("is-active", stormPhase === "active");
+}
+
+function resetStormWatch() {
+  blockedRouteKeys.clear();
+  stormPhase = "calm";
+  stormEndsAt = 0;
+  nextStormAt = performance.now() + (STORM_FIRST_WARNING_DELAY_SECONDS + STORM_WARNING_SECONDS) * 1000;
+  lastStormStatusText = "";
+  renderStormStatus(performance.now());
+}
+
+function pauseStormWatch() {
+  blockedRouteKeys.clear();
+  stormPhase = "paused";
+  stormEndsAt = 0;
+  nextStormAt = 0;
+  renderStormStatus(performance.now());
+}
+
+function startDeclinationStorm(now) {
+  stormPhase = "active";
+  stormEndsAt = now + STORM_DURATION_SECONDS * 1000;
+  blockedRouteKeys.clear();
+  createStormBlockedRoutes().forEach((routeKey) => blockedRouteKeys.add(routeKey));
+  renderMap();
+  messageElement.textContent = `A magnetic storm closes ${blockedRouteKeys.size} sea lanes. Find another route until the front passes.`;
+}
+
+function updateStormWatch(now) {
+  if (gameOver || stormPhase === "paused") return;
+
+  if (stormPhase === "calm" && now >= nextStormAt - STORM_WARNING_SECONDS * 1000) {
+    stormPhase = "warning";
+    messageElement.textContent = "A declination storm is gathering. Watch the marked routes.";
+  }
+
+  if (stormPhase === "warning" && now >= nextStormAt) {
+    startDeclinationStorm(now);
+  } else if (stormPhase === "active" && now >= stormEndsAt) {
+    blockedRouteKeys.clear();
+    stormPhase = "calm";
+    nextStormAt = now + STORM_INTERVAL_SECONDS * 1000;
+    renderMap();
+    messageElement.textContent = "The magnetic front has passed. All sea lanes are open again.";
+  }
+
+  renderStormStatus(now);
 }
 
 function extendCountdown(seconds) {
@@ -315,6 +392,58 @@ function randomCell() {
   };
 }
 
+function cellKey(x, y) {
+  return `${x},${y}`;
+}
+
+function canReachEveryStone(blockedRoutes) {
+  const visited = new Set([cellKey(player.x, player.y)]);
+  const queue = [{ ...player }];
+
+  for (let index = 0; index < queue.length; index += 1) {
+    const current = queue[index];
+    Object.values(DIRECTIONS).forEach((direction) => {
+      const next = { x: current.x + direction.x, y: current.y + direction.y };
+      const key = cellKey(next.x, next.y);
+      if (
+        next.x >= 0 && next.x < GRID_SIZE &&
+        next.y >= 0 && next.y < GRID_SIZE &&
+        !blockedRoutes.has(key) &&
+        !visited.has(key)
+      ) {
+        visited.add(key);
+        queue.push(next);
+      }
+    });
+  }
+
+  return stones.every((stone) => visited.has(cellKey(stone.x, stone.y)));
+}
+
+function createStormBlockedRoutes() {
+  const candidates = [];
+  for (let y = 0; y < GRID_SIZE; y += 1) {
+    for (let x = 0; x < GRID_SIZE; x += 1) {
+      const isPlayer = player.x === x && player.y === y;
+      const isStone = stones.some((stone) => stone.x === x && stone.y === y);
+      if (!isPlayer && !isStone) candidates.push(cellKey(x, y));
+    }
+  }
+
+  for (let index = candidates.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [candidates[index], candidates[swapIndex]] = [candidates[swapIndex], candidates[index]];
+  }
+
+  const selectedRoutes = new Set();
+  for (const key of candidates) {
+    if (selectedRoutes.size >= STORM_BLOCKED_ROUTE_COUNT) break;
+    selectedRoutes.add(key);
+    if (!canReachEveryStone(selectedRoutes)) selectedRoutes.delete(key);
+  }
+  return selectedRoutes;
+}
+
 function createStones() {
   const chosen = [];
   while (chosen.length < TOTAL_STONES) {
@@ -347,20 +476,25 @@ function renderMap() {
     for (let x = 0; x < GRID_SIZE; x += 1) {
       const isPlayer = player.x === x && player.y === y;
       const isStone = stones.some((stone) => stone.x === x && stone.y === y);
+      const isStormBlocked = blockedRouteKeys.has(cellKey(x, y));
       const terrain = (x * 7 + y * 11 + x * y) % 4;
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = `map-cell terrain-${terrain}`;
       cell.setAttribute("role", "gridcell");
-      cell.setAttribute("aria-label", `Column ${x + 1}, row ${y + 1}${isPlayer ? ", you are here" : ""}${isStone ? ", starstone" : ""}`);
+      cell.setAttribute("aria-label", `Column ${x + 1}, row ${y + 1}${isPlayer ? ", you are here" : ""}${isStone ? ", starstone" : ""}${isStormBlocked ? ", route closed by magnetic storm" : ""}`);
+      cell.setAttribute("aria-disabled", String(isStormBlocked));
       if (isPlayer) cell.classList.add("is-player");
       if (isStone) cell.classList.add("is-stone");
+      if (isStormBlocked) cell.classList.add("is-storm-blocked");
       if (isPlayer && isStone) {
         cell.textContent = "✦";
       } else if (isPlayer) {
         cell.textContent = "●";
       } else if (isStone) {
         cell.textContent = "✧";
+      } else if (isStormBlocked) {
+        cell.textContent = "×";
       }
       cell.addEventListener("click", () => moveToCell(x, y));
       fragment.appendChild(cell);
@@ -411,6 +545,7 @@ function finishGame(won, reason = "steps") {
   if (gameOver) return;
   gameOver = true;
   stopCountdown();
+  pauseStormWatch();
   updatePatternStatus();
   if (won) {
     messageElement.textContent = `Every starstone is home. You found the sea's quiet heart in ${STARTING_STEPS - stepsLeft} steps.`;
@@ -428,6 +563,10 @@ function move(direction) {
   const next = { x: player.x + vector.x, y: player.y + vector.y };
   if (next.x < 0 || next.x >= GRID_SIZE || next.y < 0 || next.y >= GRID_SIZE) {
     messageElement.textContent = "The edge of the chart is near. Choose another heading.";
+    return;
+  }
+  if (blockedRouteKeys.has(cellKey(next.x, next.y))) {
+    messageElement.textContent = "A declination storm seals that route. Sail another way or wait for the front to pass.";
     return;
   }
 
@@ -474,6 +613,7 @@ function startExpedition() {
   scoreElement.textContent = String(score);
   comboElement.textContent = "0x";
   startCountdown();
+  resetStormWatch();
   starWheelElement.querySelectorAll(".constellation > g.is-open").forEach((pattern) => {
     pattern.classList.remove("is-open");
   });
