@@ -6,9 +6,30 @@ const STARTING_STEPS = 45;
 const STARTING_SECONDS = 120;
 const STORM_FIRST_WARNING_DELAY_SECONDS = 12;
 const STORM_DIFFICULTY = [
-  { warningSeconds: 5, durationSeconds: 10, intervalSeconds: 28, blockedRoutes: 3, alignmentShift: 12, matchTimeBonus: 5 },
-  { warningSeconds: 4, durationSeconds: 12, intervalSeconds: 24, blockedRoutes: 4, alignmentShift: 16, matchTimeBonus: 8 },
-  { warningSeconds: 3, durationSeconds: 14, intervalSeconds: 20, blockedRoutes: 5, alignmentShift: 20, matchTimeBonus: 12 }
+  {
+    warningSeconds: 5,
+    durationSeconds: 10,
+    intervalSeconds: 28,
+    blockedRoutes: 3,
+    alignmentShift: 12,
+    matchTimeBonus: 5
+  },
+  {
+    warningSeconds: 4,
+    durationSeconds: 12,
+    intervalSeconds: 24,
+    blockedRoutes: 4,
+    alignmentShift: 16,
+    matchTimeBonus: 8
+  },
+  {
+    warningSeconds: 3,
+    durationSeconds: 14,
+    intervalSeconds: 20,
+    blockedRoutes: 5,
+    alignmentShift: 20,
+    matchTimeBonus: 12
+  }
 ];
 const START = { x: 3, y: 3 };
 const DIRECTIONS = {
@@ -307,7 +328,7 @@ function updatePatternStatus(announceSelection = false, allowMatch = true) {
     matchMessage = matchedPatterns.size === patternButtons.length
       ? `${patternName} portal activated! ${rewardText}.${timeMessage} Level ${currentLevel} complete at ${currentScoreTarget} pts. Final score: ${score}.`
       : targetReached
-        ? `${patternName} portal activated! ${rewardText}.${timeMessage} Target ${currentScoreTarget} reached. Level ${currentLevel} unlocked: ${nextButton.querySelector(".pattern-name").textContent}.`
+        ? `${patternName} portal activated! ${rewardText}.${timeMessage} Target ${currentScoreTarget} reached. Level ${currentLevel} unlocked: ${nextButton.querySelector(".pattern-name").textContent}. Storms intensify at the next front.`
         : `${patternName} portal activated! ${rewardText}.${timeMessage} Score ${score} of ${currentScoreTarget}; keep matching to progress.`;
   }
 
